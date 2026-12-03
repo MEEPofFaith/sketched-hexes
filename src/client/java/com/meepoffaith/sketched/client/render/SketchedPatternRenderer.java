@@ -35,14 +35,18 @@ public class SketchedPatternRenderer{
     public static void renderPattern(HexPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         var oldShader = RenderSystem.getShader();
         HexPatternPoints staticPoints = HexPatternPoints.getStaticPoints(patternlike, patSets, seed);
-        List<Vec2> zappyPattern = staticPoints.zappyPoints;
-        List<Vec2> zappyRenderSpace = staticPoints.scaleVecs(zappyPattern);
+        List<Vec2> pattern = patternlike.getNonZappyPoints();
+        List<Vec2> zappyRenderSpace = staticPoints.scaleVecs(pattern);
 
-        RenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
-            patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,innerZ));
+        SketchedRenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
+            patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, outerZ));
+
+        SketchedRenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
+            patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, innerZ));
 
         RenderSystem.setShader(() -> oldShader);
     }
 
+    private static final float outerZ = 0.0005f;
     private static final float innerZ = 0.001f;
 }

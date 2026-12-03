@@ -27,7 +27,6 @@ public class SketchedWorldlyPatternRenderHelpers{
         ps.translate(0,0, z);
         ps.scale(blockSize, blockSize, 1);
 
-
         PoseStack noNormalInv = new PoseStack();
         noNormalInv.scale(1, 1, -1);
         ps.mulPoseMatrix(noNormalInv.last().pose());
