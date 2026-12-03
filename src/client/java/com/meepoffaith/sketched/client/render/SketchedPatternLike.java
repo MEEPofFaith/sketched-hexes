@@ -4,7 +4,6 @@ import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.client.render.HexPatternLike;
 import net.minecraft.world.phys.Vec2;
 
-import java.util.HashMap;
 import java.util.List;
 
 /**

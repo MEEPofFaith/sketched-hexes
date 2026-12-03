@@ -10,7 +10,6 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
-import java.util.Set;
 
 // Based on base Hex's sketchyPattern renderer.
 // https://github.com/FallingColors/HexMod/blob/main/Common/src/main/java/at/petrak/hexcasting/client/render/PatternRenderer.java

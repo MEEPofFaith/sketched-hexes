@@ -1,9 +1,6 @@
 package com.meepoffaith.sketched.client.render;
 
-import at.petrak.hexcasting.client.render.HexPatternLike;
-import at.petrak.hexcasting.client.render.HexPatternPoints;
 import at.petrak.hexcasting.client.render.PatternSettings;
-import at.petrak.hexcasting.client.render.RenderLib;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.phys.Vec2;
 
