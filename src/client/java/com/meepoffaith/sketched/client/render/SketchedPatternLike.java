@@ -14,7 +14,7 @@ import java.util.List;
 public interface SketchedPatternLike{
     List<Vec2> getNonSketchyPoints();
     String getName();
-    HashMap<Integer, Integer> bendLayers();
+    List<Integer> bendLayers();
 
     static SketchedPatternLike of(HexPattern pat){
         return new SketchedPatternOfAnActualHexPattern(pat);
@@ -38,7 +38,7 @@ public interface SketchedPatternLike{
         }
 
         @Override
-        public HashMap<Integer, Integer> bendLayers(){
+        public List<Integer> bendLayers(){
             return SketchedRenderLib.findLayersCoords(pat.positions());
         }
     }
@@ -53,7 +53,7 @@ public interface SketchedPatternLike{
         }
 
         @Override
-        public HashMap<Integer, Integer> bendLayers(){
+        public List<Integer> bendLayers(){
             return SketchedRenderLib.findLayersVecs(lines);
         }
     }
