@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.FastColor.ARGB32
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
+import net.minecraft.world.phys.Vec3
 import org.joml.Matrix4f
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -241,18 +242,21 @@ fun makeSketchy(
     return if (dupIndices != null) {
         // Main changes are in this area
         val daisyChain = mutableListOf<Vec2>()
+        val visited = HashSet<Int>()
 
+        visited.add(vec2Hash(barePoints[0]))
         daisyChain.add(barePoints[0])
         for(i in 2 until barePoints.size) {
             val p0 = barePoints[i - 2]
             val p1 = barePoints[i - 1]
             val p2 = barePoints[i]
+            val pHash = vec2Hash(p1)
 
             val prev = p0.add(p1.negated()) // Direction towards previous
             val next = p2.add(p1.negated()) // Direction towards next
             val angle = angleBetween(prev, next)
 
-            if(i != 2 && i != barePoints.size - 1 && dupIndices.contains(i - 1) && abs(angle - Mth.PI) > 0.001) {
+            if(visited.contains(pHash) && dupIndices.contains(i - 1) && abs(angle - Mth.PI) > 0.001) {
                 val spacing = angle / 6.0
                 val tangent = prev.scale(readabilityOffset)
                 for(j in 0..6){
@@ -261,10 +265,11 @@ fun makeSketchy(
             }else{
                 daisyChain.add(p1)
             }
+            visited.add(pHash)
         }
         daisyChain.add(barePoints[barePoints.size - 1])
 
-        sketchify(daisyChain, true)
+        sketchify(daisyChain, dupIndices.contains(barePoints.size - 1))
     } else {
         sketchify(barePoints, true)
     }
@@ -277,7 +282,7 @@ fun angleBetween(vec1: Vec2, vec2: Vec2): Float {
     ).toFloat()
 }
 
-// Why doesn't Vec2 have a cross product method?????????????
-fun cross(vec1: Vec2, vec2: Vec2): Float {
-    return vec1.x * vec2.y - vec1.y * vec2.x
+// Horrible
+fun vec2Hash(vec: Vec2): Int {
+    return Vec3(vec.x.toDouble(), vec.y.toDouble(), 0.0).hashCode()
 }
