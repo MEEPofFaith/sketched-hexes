@@ -67,9 +67,7 @@ fun drawLineSeq(
         val p2 = points[i]
         val prev = p1.add(p0.negated())
         val next = p2.add(p1.negated())
-        val angle =
-            Mth.atan2((prev.x * next.y - prev.y * next.x).toDouble(), (prev.x * next.x + prev.y * next.y).toDouble())
-                .toFloat()
+        val angle = angleBetween(prev, next)
         joinAngles[i - 1] = angle
         val clamp = prev.length().coerceAtMost(next.length()) / (width * 0.5f)
         joinOffsets[i - 1] = Mth.clamp(Mth.sin(angle) / (1 + Mth.cos(angle)), -clamp, clamp)
@@ -116,7 +114,6 @@ fun drawLineSeq(
         vcHelper.vertex(vc, color2, p2, mat)
         vcHelper.vertex(vc, color2, p2Down, mat)
 
-        /*
         if (i > 0) {
             // Draw the connector to the next line segment
             val sangle = joinAngles[i]
@@ -152,7 +149,6 @@ fun drawLineSeq(
                 }
             }
         }
-         */
     }
     vcHelper.vcEndDrawer(vc)
 
@@ -180,7 +176,7 @@ fun rotate(vec: Vec2, theta: Float): Vec2 {
 
 /**
  * Split up a sequence of linePoints with a sketchy effect.
- * Loosely based on RenderLib.makeZappy
+ * Nearly identical to RenderLib.makeZappy
  * @param hops: rough number of points to subdivide each segment into
  */
 fun makeSketchy(
@@ -242,28 +238,46 @@ fun makeSketchy(
         return sketchyPts
     }
 
-    val points = mutableListOf<Vec2>()
-    val daisyChain = mutableListOf<Vec2>()
     return if (dupIndices != null) {
-        for ((i, pair) in barePoints.zipWithNext().withIndex()) {
-            val (head, tail) = pair
-            val tangent = tail.add(head.negated()).scale(readabilityOffset)
-            if (i != 0 && dupIndices.contains(i)) {
-                daisyChain.add(head.add(tangent))
-            } else {
-                daisyChain.add(head)
-            }
-            if (i == barePoints.size - 2) {
-                daisyChain.add(tail)
-                points.addAll(sketchify(daisyChain, true))
-            } else if (dupIndices.contains(i + 1)) {
-                daisyChain.add(tail.add(tangent.negated()))
-                points.addAll(sketchify(daisyChain, false))
-                daisyChain.clear()
+        // Main changes are in this area
+        val daisyChain = mutableListOf<Vec2>()
+
+        daisyChain.add(barePoints[0])
+        for(i in 2 until barePoints.size) {
+            val p0 = barePoints[i - 2]
+            val p1 = barePoints[i - 1]
+            val p2 = barePoints[i]
+
+            val prev = p0.add(p1.negated()) // Direction towards previous
+            val next = p2.add(p1.negated()) // Direction towards next
+            val angle = angleBetween(prev, next)
+
+            if(i != 2 && i != barePoints.size - 1 && dupIndices.contains(i - 1) && abs(angle - Mth.PI) > 0.001) {
+                val spacing = angle / 6.0
+                val tangent = prev.scale(readabilityOffset)
+                for(j in 0..6){
+                    daisyChain.add(p1.add(rotate(tangent, (spacing * j).toFloat())))
+                }
+            }else{
+                daisyChain.add(p1)
             }
         }
-        points
+        daisyChain.add(barePoints[barePoints.size - 1])
+
+        sketchify(daisyChain, true)
     } else {
         sketchify(barePoints, true)
     }
+}
+
+fun angleBetween(vec1: Vec2, vec2: Vec2): Float {
+    return Mth.atan2(
+        (vec1.x * vec2.y - vec1.y * vec2.x).toDouble(),
+        (vec1.x * vec2.x + vec1.y * vec2.y).toDouble()
+    ).toFloat()
+}
+
+// Why doesn't Vec2 have a cross product method?????????????
+fun cross(vec1: Vec2, vec2: Vec2): Float {
+    return vec1.x * vec2.y - vec1.y * vec2.x
 }
