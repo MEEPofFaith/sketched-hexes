@@ -1,3 +1,6 @@
+
+import org.gradle.kotlin.dsl.modApi
+import org.gradle.kotlin.dsl.modLocalRuntime
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -6,7 +9,15 @@ plugins {
 	id("org.jetbrains.kotlin.jvm") version "2.3.20"
 }
 
+version = providers.gradleProperty("mod_version").get() + "+" + providers.gradleProperty("minecraft_version").get()
+group = providers.gradleProperty("maven_group").get()
+
 repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
 	mavenCentral()
 	maven("https://maven.blamejared.com")
 	maven("https://maven.shedaniel.me/")
@@ -28,13 +39,13 @@ loom {
 
 dependencies {
 	// To change the versions see the gradle.properties file
-	minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
+	minecraft("com.mojang:minecraft:${properties["minecraft_version"]}")
     mappings(loom.officialMojangMappings())
-	modImplementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
+	modImplementation("net.fabricmc:fabric-loader:${properties["loader_version"]}")
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
-	modImplementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
-    modImplementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${properties["fabric_api_version"]}")
+	modImplementation("net.fabricmc:fabric-language-kotlin:${properties["fabric_kotlin_version"]}")
 
 	// Hex casting
 	modImplementation ("at.petra-k.hexcasting:hexcasting-fabric-${properties["minecraft_version"]}:${properties["hexcasting_version"]}") {
@@ -54,7 +65,6 @@ dependencies {
 }
 
 tasks.processResources {
-	val version = version
 	inputs.property("version", version)
 
 	filesMatching("fabric.mod.json") {
@@ -83,11 +93,10 @@ java {
 }
 
 tasks.jar {
-	val projectName = project.name
-	inputs.property("projectName", projectName)
+	inputs.property("projectName", project.name)
 
 	from("LICENSE") {
-		rename { "${it}_$projectName" }
+		rename { "${it}_${project.name}" }
 	}
 }
 
