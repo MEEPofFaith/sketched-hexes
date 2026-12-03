@@ -4,12 +4,18 @@ import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.client.render.*;
 import at.petrak.hexcasting.client.render.PatternRenderer.WorldlyBits;
 import at.petrak.relocated.jankson.annotation.Nullable;
+import com.meepoffaith.sketched.SketchedHexes;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 // Based on base Hex's sketchyPattern renderer.
 // https://github.com/FallingColors/HexMod/blob/main/Common/src/main/java/at/petrak/hexcasting/client/render/PatternRenderer.java
@@ -42,28 +48,40 @@ public class SketchedPatternRenderer{
         var oldShader = RenderSystem.getShader();
         SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
 
-        List<Vec2> sketchyPattern;
+        boolean shouldRenderDynamic = true;
 
-        if(patSets.getSpeed() == 0){
-            sketchyPattern = staticPoints.sketchyPoints;
-        }else{
-            List<Vec2> nonSketchyPoints = patternlike.getNonSketchyPoints();
-            List<Integer> dupIndices = SketchedRenderLib.findLayersVecs(nonSketchyPoints);
-            sketchyPattern = SketchedRenderLib.makeSketchy(nonSketchyPoints, dupIndices,
-                patSets.getHops(), patSets.getVariance(), patSets.getSpeed(), patSets.getFlowIrregular(),
-                patSets.getReadabilityOffset(), seed);
+        // only do texture rendering if it's static and has solid colors
+        if(patSets.getSpeed() == 0 && SketchedTextureManager.useTextures && patColors.innerStartColor() == patColors.innerEndColor()
+            && patColors.outerStartColor() == patColors.outerEndColor()){
+            boolean didRender = renderPatternTexture(patternlike, ps, worldlyBits, patSets, patColors, seed, resPerUnit);
+            if(didRender) shouldRenderDynamic = false;
+        }
+        if(shouldRenderDynamic){
+            List<Vec2> sketchyPattern;
+
+            if(patSets.getSpeed() == 0){
+                sketchyPattern = staticPoints.sketchyPoints;
+            }else{
+                List<Vec2> nonSketchyPoints = patternlike.getNonSketchyPoints();
+                List<Integer> dupIndices = SketchedRenderLib.findLayersVecs(nonSketchyPoints);
+                sketchyPattern = SketchedRenderLib.makeSketchy(nonSketchyPoints, dupIndices,
+                    patSets.getHops(), patSets.getVariance(), patSets.getSpeed(), patSets.getFlowIrregular(),
+                    patSets.getReadabilityOffset(), seed);
+            }
+
+            List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
+
+            if(FastColor.ARGB32.alpha(patColors.outerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.outerStartColor()) != 0){
+                RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
+                    patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, outerZ));
+            }
+            if(FastColor.ARGB32.alpha(patColors.innerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.innerStartColor()) != 0){
+                RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
+                    patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, innerZ));
+            }
         }
 
-        List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
-
-        if(FastColor.ARGB32.alpha(patColors.outerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.outerStartColor()) != 0){
-            RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
-                patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,outerZ));
-        }
-        if(FastColor.ARGB32.alpha(patColors.innerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.innerStartColor()) != 0) {
-            RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
-                patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,innerZ));
-        }
+        // render dots and grid dynamically
 
         if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
             RenderLib.drawSpot(ps.last().pose(), staticPoints.dotsScaled.get(0), (float)patSets.getStartDotRadius(staticPoints.finalScale),
@@ -84,4 +102,46 @@ public class SketchedPatternRenderer{
     private static final float outerZ = 0.0005f;
     private static final float innerZ = 0.001f;
     private static final float dotZ = 0.0011f;
+
+    private static boolean renderPatternTexture(SketchedPatternLike patternlike, PoseStack ps, @Nullable WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
+        Optional<Map<String, ResourceLocation>> maybeTextures = SketchedTextureManager.getTextures(patternlike, patSets, seed, resPerUnit);
+        if(maybeTextures.isEmpty()){
+            return false;
+        }
+
+        Map<String, ResourceLocation> textures = maybeTextures.get();
+        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
+
+        VertexConsumer vc;
+
+        if(FastColor.ARGB32.alpha(patColors.outerStartColor()) != 0) {
+            VCDrawHelper vcHelper = VCDrawHelper.getHelper(worldlyBits, ps, outerZ, textures.get("outer"));
+            vc = vcHelper.vcSetupAndSupply(VertexFormat.Mode.QUADS);
+
+            int cl = patColors.outerStartColor();
+
+            vcHelper.vertex(vc, cl, new Vec2(0, 0), new Vec2(0, 0), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2(0, (float) staticPoints.fullHeight), new Vec2(0, 1), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2((float) staticPoints.fullWidth, (float) staticPoints.fullHeight), new Vec2(1, 1), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2((float) staticPoints.fullWidth, 0), new Vec2(1, 0), ps.last().pose());
+
+            vcHelper.vcEndDrawer(vc);
+        }
+
+        if(FastColor.ARGB32.alpha(patColors.innerStartColor()) != 0) {
+            VCDrawHelper vcHelper = VCDrawHelper.getHelper(worldlyBits, ps, innerZ, textures.get("inner"));
+            vc = vcHelper.vcSetupAndSupply(VertexFormat.Mode.QUADS);
+
+            int cl = patColors.innerStartColor();
+
+            vcHelper.vertex(vc, cl, new Vec2(0, 0), new Vec2(0, 0), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2(0, (float) staticPoints.fullHeight), new Vec2(0, 1), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2((float) staticPoints.fullWidth, (float) staticPoints.fullHeight), new Vec2(1, 1), ps.last().pose());
+            vcHelper.vertex(vc, cl, new Vec2((float) staticPoints.fullWidth, 0), new Vec2(1, 0), ps.last().pose());
+
+            vcHelper.vcEndDrawer(vc);
+        }
+
+        return true;
+    }
 }

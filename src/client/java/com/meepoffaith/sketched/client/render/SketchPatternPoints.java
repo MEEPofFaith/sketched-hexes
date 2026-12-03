@@ -126,8 +126,12 @@ public class SketchPatternPoints{
      *
      */
     public static SketchPatternPoints getStaticPoints(SketchedPatternLike patternlike, PatternSettings patSets, double seed){
-        String cacheKey = patternlike.getName() + "-" + patSets.getName() + "-" + seed;
+        String cacheKey = getCacheKey(patternlike, patSets, seed);
 
         return CACHED_STATIC_POINTS.computeIfAbsent(cacheKey, (key) -> new SketchPatternPoints(patternlike, patSets, seed) );
+    }
+
+    public static String getCacheKey(SketchedPatternLike patternlike, PatternSettings patSets, double seed){
+        return patternlike.getName() + "-" + patSets.getName() + "-" + seed;
     }
 }

@@ -7,7 +7,8 @@ import org.slf4j.LoggerFactory
 object SketchedHexes : ModInitializer {
 	const val MOD_ID: String = "sketched-hexes"
 
-	val LOGGER = LoggerFactory.getLogger(MOD_ID)
+	@JvmField
+    val LOGGER = LoggerFactory.getLogger(MOD_ID)
 
 	override fun onInitialize() {
 	}
