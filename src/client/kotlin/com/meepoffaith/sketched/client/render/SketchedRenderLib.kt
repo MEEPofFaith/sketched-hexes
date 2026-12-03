@@ -83,10 +83,12 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
                 val prev = p0.add(p1.negated()) // Direction towards previous
                 val next = p2.add(p1.negated()) // Direction towards next
 
-                val spacing = angleBetween(prev, next) / 3.0
+                val angle = angleBetween(prev, next)
+                val segments = (if (angle > Mth.PI / 2) 6 else 3) * layer
+                val spacing = angle / segments
                 val tangent = prev.scale(readabilityOffset * layer)
-                for(j in 0..3){
-                    daisyChain.add(p1.add(rotate(tangent, (spacing * j).toFloat())))
+                for(j in 0..segments){
+                    daisyChain.add(p1.add(rotate(tangent, (spacing * j))))
                 }
             }else{
                 daisyChain.add(p1)
