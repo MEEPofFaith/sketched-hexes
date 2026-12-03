@@ -11,6 +11,8 @@
 		"requireAnnotations": true
 	},
 	"mixins": [
-		"MixinBookDraw"
+		"MixinBookDraw",
+		"MixinScrollDraw",
+		"MixinTooltipDraw"
 	]
 }
