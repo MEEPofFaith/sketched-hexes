@@ -181,7 +181,7 @@ fun rotate(vec: Vec2, theta: Float): Vec2 {
  * @param hops: rough number of points to subdivide each segment into
  */
 fun makeSketchy(
-    barePoints: List<Vec2>, dupIndices: Set<Int>?, hops: Int, variance: Float, flowIrregular: Float,
+    barePoints: List<Vec2>, dupIndices: List<Int>?, hops: Int, variance: Float, flowIrregular: Float,
     readabilityOffset: Float, lastSegmentLenProportion: Float, seed: Double
 ): List<Vec2> {
     // Nothing in, nothing out
@@ -241,22 +241,18 @@ fun makeSketchy(
 
     return if (dupIndices != null) {
         // Main changes are in this area
-        val daisyChain = mutableListOf<Vec2>()
-        val visited = HashSet<Int>()
+        val daisyChain = mutableListOf(barePoints[0])
 
-        visited.add(vec2Hash(barePoints[0]))
-        daisyChain.add(barePoints[0])
         for(i in 2 until barePoints.size) {
             val p0 = barePoints[i - 2]
             val p1 = barePoints[i - 1]
             val p2 = barePoints[i]
-            val pHash = vec2Hash(p1)
 
             val prev = p0.add(p1.negated()) // Direction towards previous
             val next = p2.add(p1.negated()) // Direction towards next
             val angle = angleBetween(prev, next)
 
-            if(visited.contains(pHash) && dupIndices.contains(i - 1) && abs(angle - Mth.PI) > 0.001) {
+            if(dupIndices[i - 1] > 0 && abs(angle - Mth.PI) > 0.001) {
                 val spacing = angle / 6.0
                 val tangent = prev.scale(readabilityOffset)
                 for(j in 0..6){
@@ -265,11 +261,10 @@ fun makeSketchy(
             }else{
                 daisyChain.add(p1)
             }
-            visited.add(pHash)
         }
         daisyChain.add(barePoints[barePoints.size - 1])
 
-        sketchify(daisyChain, dupIndices.contains(barePoints.size - 1))
+        sketchify(daisyChain, dupIndices[barePoints.size - 1] > 0)
     } else {
         sketchify(barePoints, true)
     }
@@ -282,7 +277,13 @@ fun angleBetween(vec1: Vec2, vec2: Vec2): Float {
     ).toFloat()
 }
 
-// Horrible
-fun vec2Hash(vec: Vec2): Int {
-    return Vec3(vec.x.toDouble(), vec.y.toDouble(), 0.0).hashCode()
+fun <T> countDuplicateIndices(pts: Iterable<T>): List<Int> {
+    val counts = HashMap<T, Int>()
+    val found = mutableListOf<Int>()
+    for(pt in pts){
+        val count = counts.computeIfAbsent(pt) { -1 } + 1
+        found.add(count)
+        counts[pt] = count
+    }
+    return found
 }
