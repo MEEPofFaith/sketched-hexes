@@ -1,16 +1,18 @@
 package com.meepoffaith.sketched.client.render;
 
 import at.petrak.hexcasting.api.casting.math.HexPattern;
-import at.petrak.hexcasting.client.render.HexPatternLike;
-import at.petrak.hexcasting.client.render.PatternColors;
-import at.petrak.hexcasting.client.render.PatternRenderer;
+import at.petrak.hexcasting.client.render.*;
 import at.petrak.hexcasting.client.render.PatternRenderer.WorldlyBits;
-import at.petrak.hexcasting.client.render.PatternSettings;
 import at.petrak.relocated.jankson.annotation.Nullable;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.phys.Vec2;
+
+import java.util.List;
 
 // Based on base Hex's pattern renderer.
-// Uses identical method inputs for uhhhhhhhhhhhhhhhhh reasons
+// https://github.com/FallingColors/HexMod/blob/main/Common/src/main/java/at/petrak/hexcasting/client/render/PatternRenderer.java
+// Uses identical method inputs for uhhhhhhhhhhhhhhhhh reasons.
 public class SketchedPatternRenderer{
     public static void renderPattern(HexPattern pattern, PoseStack ps, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit) {
         renderPattern(pattern, ps, null, patSets, patColors, seed, resPerUnit);
@@ -31,6 +33,16 @@ public class SketchedPatternRenderer{
      * @param resPerUnit the texture resolution per pose unit space to be used *if* the texture renderer is used.
      */
     public static void renderPattern(HexPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
+        var oldShader = RenderSystem.getShader();
+        HexPatternPoints staticPoints = HexPatternPoints.getStaticPoints(patternlike, patSets, seed);
+        List<Vec2> zappyPattern = staticPoints.zappyPoints;
+        List<Vec2> zappyRenderSpace = staticPoints.scaleVecs(zappyPattern);
 
+        RenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
+            patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,innerZ));
+
+        RenderSystem.setShader(() -> oldShader);
     }
+
+    private static final float innerZ = 0.001f;
 }
