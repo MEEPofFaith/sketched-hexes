@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.ClientTickCounter
 import at.petrak.hexcasting.client.render.getNoise
-import com.meepoffaith.sketched.client.render.PatternBend.*
+import com.meepoffaith.sketched.client.render.PatternBend.BendType.*
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
 import kotlin.math.abs
@@ -126,11 +126,11 @@ fun findLayersCoords(pts: List<HexCoord>): List<Int> {
     val pointBends = HashMap<HexCoord, MutableList<PatternBend>>()
     for((i, pt) in pts.withIndex()){
         val bends = pointBends.computeIfAbsent(pt){ mutableListOf() }
-        val bend = when(i){
-            0 -> START
-            pts.size - 1 -> END
-            else -> PatternBend.get(pts[i - 1], pt, pts[i + 1])
-        }
+        val bend = PatternBend.get(
+            if(i == 0) null else pts[i - 1],
+            pt,
+            if(i == pts.size - 1) null else pts[i + 1]
+        )
         indexBends.add(bend)
         bends.add(bend)
         pointBends[pt] = bends
@@ -145,11 +145,11 @@ fun findLayersVecs(badPts: List<Vec2>): List<Int> {
     val pointBends = HashMap<Vec2ButNotHorrible, MutableList<PatternBend>>()
     for((i, pt) in pts.withIndex()){
         val bends = pointBends.computeIfAbsent(pt){ mutableListOf() }
-        val bend = when(i){
-            0 -> START
-            pts.size - 1 -> END
-            else -> PatternBend.get(pts[i - 1], pt, pts[i + 1])
-        }
+        val bend = PatternBend.get(
+            if(i == 0) null else pts[i - 1],
+            pt,
+            if(i == pts.size - 1) null else pts[i + 1]
+        )
         indexBends.add(bend)
         bends.add(bend)
         pointBends[pt] = bends
@@ -164,30 +164,30 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
     for((i, pt) in pts.withIndex()){
         val bends = pointBends[pt]!!
         val bend = indexBends[i]
-        if(i == 0 || bend == STRAIGHT || (i < pts.size - 1 && bends.size <= 1)){
+        if(i == 0 || bend.bendType() == STRAIGHT || (i < pts.size - 1 && bends.size <= 1)){
             layers.add(0)
             continue
         }
 
         var layer = 0
-        val hasStraight = bends.contains(STRAIGHT)
-        val hasStart = bends.contains(START)
-        val hasObtuse = bends.contains(OBTUSE)
+        val hasStraight = bends.find{ b -> b.bendType() == STRAIGHT} != null
+        val hasStart = bends.find{ b -> b.bendType() == START} != null
+        val hasObtuse = bends.find{ b -> b.bendType() == OBTUSE} != null
 
         if(
-            hasStraight || bend == END || hasStart ||
-            (bend == ACUTE && hasObtuse)
+            hasStraight || bend.bendType() == END || hasStart ||
+            (bend.bendType() == ACUTE && hasObtuse)
         ){
             layer++
         }
         if(!hasStraight){
-            if(bend == OBTUSE){
+            if(bend.bendType() == OBTUSE){
                 if(ptObtused.contains(pt)){
                     layer++
                 }
                 ptObtused.add(pt)
             }
-            if(!hasObtuse && !hasStart && bend == ACUTE){
+            if(!hasObtuse && !hasStart && bend.bendType() == ACUTE){
                 if(ptAcuted.contains(pt)){
                     layer++
                 }
