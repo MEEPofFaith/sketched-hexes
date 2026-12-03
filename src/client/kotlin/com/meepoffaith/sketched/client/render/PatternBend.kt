@@ -7,13 +7,13 @@ import net.minecraft.world.phys.Vec2
 import kotlin.math.acos
 
 enum class PatternBend {
-    STRAIGHT, ACUTE, OBTUSE, END;
+    STRAIGHT, ACUTE, OBTUSE, START, END;
 
     companion object{
         private val slice = Mth.PI / 3.0
 
         fun get(p0: HexCoord, p1: HexCoord, p2: HexCoord): PatternBend {
-            val dirIn = p1.immediateDelta(p0)!!
+            val dirIn = p0.immediateDelta(p1)!!
             val dirOut = p1.immediateDelta(p2)!!
             val angle = dirOut.angleFrom(dirIn)
             return when(angle){
