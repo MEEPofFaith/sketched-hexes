@@ -6,6 +6,7 @@ import at.petrak.hexcasting.client.render.PatternRenderer.WorldlyBits;
 import at.petrak.relocated.jankson.annotation.Nullable;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class SketchedPatternRenderer{
 
         /**
          * Renders a sketchyPattern (or rather a sketchyPattern-like) according to the given settings.
+         * Pretty much identical to what's in PatternRenderer
          * @param patternlike the sketchyPattern (or more generally the lines) to render.
          * @param ps pose/matrix stack to render based on. (0,0) is treated as the top left corner. The size of the render is determined by patSets.
          * @param worldlyBits used for rendering with light/normals/render-layers if possible. This is optional and probably shouldn't be used for UI rendering.
@@ -39,18 +41,36 @@ public class SketchedPatternRenderer{
     public static void renderPattern(SketchedPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         var oldShader = RenderSystem.getShader();
         SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets);
+
         List<Vec2> sketchyPattern = staticPoints.sketchyPoints;
         List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
 
-        SketchedRenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
-            patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, outerZ));
+        if(FastColor.ARGB32.alpha(patColors.outerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.outerStartColor()) != 0){
+            RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
+                patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,outerZ));
+        }
+        if(FastColor.ARGB32.alpha(patColors.innerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.innerStartColor()) != 0) {
+            RenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
+                patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps,innerZ));
+        }
 
-        SketchedRenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
-            patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, innerZ));
+        if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
+            RenderLib.drawSpot(ps.last().pose(), staticPoints.dotsScaled.get(0), (float)patSets.getStartDotRadius(staticPoints.finalScale),
+                patColors.startingDotColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
+        }
+
+        if(FastColor.ARGB32.alpha(patColors.gridDotsColor()) != 0) {
+            for(int i = 1; i < staticPoints.dotsScaled.size(); i++){
+                Vec2 gridDot = staticPoints.dotsScaled.get(i);
+                RenderLib.drawSpot(ps.last().pose(), gridDot, (float)patSets.getGridDotsRadius(staticPoints.finalScale),
+                    patColors.gridDotsColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
+            }
+        }
 
         RenderSystem.setShader(() -> oldShader);
     }
 
     private static final float outerZ = 0.0005f;
     private static final float innerZ = 0.001f;
+    private static final float dotZ = 0.0011f;
 }
