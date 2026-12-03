@@ -48,7 +48,7 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
                 // (We use i, j (segment #, subsegment #) as seeds for the Perlin noise)
                 val minorPerturb = getNoise(i.toDouble(), j.toDouble(), sin(zSeed)) * flowIrregular
                 val theta = (3 * getNoise(
-                    i + progress + minorPerturb,
+                    i + progress + minorPerturb - zSeed,
                     1337.0,
                     seed
                 ) * TAU).toFloat()
