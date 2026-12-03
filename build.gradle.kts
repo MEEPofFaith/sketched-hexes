@@ -7,6 +7,12 @@ plugins {
 	id("fabric-loom")
 	`maven-publish`
 	id("org.jetbrains.kotlin.jvm") version "2.3.20"
+	id("at.petra-k.pkpcpbp.PKJson5Plugin") version "0.2.0-pre-95"
+}
+
+pkJson5 {
+	autoProcessJson5 = true
+	autoProcessJson5Flattening = true
 }
 
 version = providers.gradleProperty("mod_version").get() + "+" + providers.gradleProperty("minecraft_version").get()
@@ -62,6 +68,7 @@ dependencies {
 	modImplementation("com.samsthenerd.inline:inline-fabric:${properties["minecraft_version"]}-${properties["inline_version"]}")
 	modApi("me.shedaniel.cloth:cloth-config-fabric:11.1.136")
 	modLocalRuntime("io.github.tropheusj:serialization-hooks:0.4.99999")
+	modImplementation("com.terraformersmc:modmenu:${properties["modmenuVersion"]}")
 }
 
 tasks.processResources {
