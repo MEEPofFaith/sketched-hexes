@@ -5,10 +5,12 @@ package com.meepoffaith.sketched.client.render
 import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.ClientTickCounter
-import at.petrak.hexcasting.client.render.getNoise
+import at.petrak.hexcasting.client.render.*
 import com.meepoffaith.sketched.client.render.PatternBend.BendType.*
+import net.minecraft.util.FastColor
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
+import org.joml.Matrix4f
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -200,4 +202,38 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
     return layers
 }
 
+/**
+ * Draw a hex pattern from the given list of non-zappy points (as in, do the *style* of drawing it,
+ * you have to do the conversion yourself.)
+ */
+fun drawPatternFromPoints(
+    mat: Matrix4f,
+    points: List<Vec2>,
+    drawLast: Boolean,
+    tail: Int,
+    head: Int,
+    flowIrregular: Float,
+    readabilityOffset: Float,
+    seed: Double
+) {
+    val sketchyPts = makeSketchy(points, findLayersVecs(points), 10, 2.5f, 0.1f, flowIrregular, readabilityOffset, seed)
+    val nodes = if (drawLast) {
+        points
+    } else {
+        points.dropLast(1)
+    }
+    drawLineSeq(mat, sketchyPts, 5f, 0f, tail, head)
+    drawLineSeq(mat, sketchyPts, 2f, 1f, screenCol(tail), screenCol(head))
+    for (node in nodes) {
+        drawSpot(
+            mat,
+            node,
+            2f,
+            dodge(FastColor.ARGB32.red(head)) / 255f,
+            dodge(FastColor.ARGB32.green(head)) / 255f,
+            dodge(FastColor.ARGB32.blue(head)) / 255f,
+            FastColor.ARGB32.alpha(head) / 255f
+        )
+    }
+}
 
