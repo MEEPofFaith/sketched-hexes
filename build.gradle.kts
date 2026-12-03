@@ -1,17 +1,18 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-	id("net.fabricmc.fabric-loom-remap")
+	id("fabric-loom")
 	`maven-publish`
-	id("org.jetbrains.kotlin.jvm") version "2.5.0"
+	id("org.jetbrains.kotlin.jvm") version "2.3.20"
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	mavenCentral()
+	maven("https://maven.blamejared.com")
+	maven("https://maven.shedaniel.me/")
+	maven("https://maven.terraformersmc.com/releases/")
+	maven("https://maven.ladysnake.org/releases")
+	maven("https://maven.hexxy.media/")
 }
 
 loom {
@@ -34,6 +35,22 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
+
+	// Hex casting
+	modImplementation ("at.petra-k.hexcasting:hexcasting-fabric-${properties["minecraft_version"]}:${properties["hexcasting_version"]}") {
+		exclude( "phosphor")
+		exclude("lithium")
+		exclude("emi")
+	}
+	modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-base:${properties["cca_version"]}")
+	modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-entity:${properties["cca_version"]}")
+	modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-item:${properties["cca_version"]}")
+	modImplementation("dev.onyxstudios.cardinal-components-api:cardinal-components-block:${properties["cca_version"]}")
+	modImplementation("at.petra-k.paucal:paucal-fabric-${properties["minecraft_version"]}:${properties["paucal_version"]}")
+	modImplementation("vazkii.patchouli:Patchouli:1.20.1-84.1-FABRIC")
+	modImplementation("com.samsthenerd.inline:inline-fabric:${properties["minecraft_version"]}-${properties["inline_version"]}")
+	modApi("me.shedaniel.cloth:cloth-config-fabric:11.1.136")
+	modLocalRuntime("io.github.tropheusj:serialization-hooks:0.4.99999")
 }
 
 tasks.processResources {
