@@ -38,7 +38,7 @@ public class SketchedPatternRenderer{
          */
     public static void renderPattern(SketchedPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         var oldShader = RenderSystem.getShader();
-        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
+        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets);
         List<Vec2> sketchyPattern = staticPoints.sketchyPoints;
         List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
 
