@@ -3,21 +3,73 @@
 package com.meepoffaith.sketched.client.render
 
 import at.petrak.hexcasting.api.casting.math.HexCoord
-import com.meepoffaith.sketched.SketchedHexes
+import at.petrak.hexcasting.api.utils.TAU
+import at.petrak.hexcasting.client.ClientTickCounter
+import at.petrak.hexcasting.client.render.getNoise
 import com.meepoffaith.sketched.client.render.PatternBend.*
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
+import kotlin.math.abs
+import kotlin.math.sin
 
 /**
  * Split up a sequence of linePoints with a sketchy effect.
  */
-fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, readabilityOffset: Float): List<Vec2> {
+fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, variance: Float, speed: Float, flowIrregular: Float,
+                readabilityOffset: Float, seed: Double
+): List<Vec2> {
     // Nothing in, nothing out
     if(barePoints.isEmpty()) {
         return emptyList()
     }
 
-    return if (bendLayers != null) {
+    fun sketchify(points: List<Vec2>): List<Vec2> {
+        val scaleVariance = { it: Double -> 1.0.coerceAtMost(8 * (0.5 - abs(0.5 - it))) }
+        val zSeed = ClientTickCounter.getTotal().toDouble() * speed
+        // Create our output list of zap points
+        val sketchyPts = ArrayList<Vec2>(points.size * hops)
+        sketchyPts.add(points[0])
+        // For each segment in the original...
+        for ((i, pair) in points.zipWithNext().withIndex()) {
+            val (src, target) = pair
+            val delta = target.add(src.negated())
+            // Take hop distance
+            val hopDist = Mth.sqrt(src.distanceToSqr(target)) / hops
+            // Compute how big the radius of variance should be
+            val maxVariance = hopDist * variance
+
+            for (j in 1..hops) {
+                val progress = j.toDouble() / (hops + 1)
+                // Add the next hop...
+                val pos = src.add(delta.scale(progress.toFloat()))
+                // as well as some random variance...
+                // (We use i, j (segment #, subsegment #) as seeds for the Perlin noise)
+                val minorPerturb = getNoise(i.toDouble(), j.toDouble(), sin(zSeed)) * flowIrregular
+                val theta = (3 * getNoise(
+                    i + progress + minorPerturb,
+                    1337.0,
+                    seed
+                ) * TAU).toFloat()
+                val r = (getNoise(
+                    i + progress,
+                    69420.0,
+                    seed
+                ) * maxVariance * scaleVariance(progress)).toFloat()
+                val randomHop = Vec2(r * Mth.cos(theta), r * Mth.sin(theta))
+                // Then record the new location.
+                sketchyPts.add(pos.add(randomHop))
+
+                if (j == hops) {
+                    // Finally, we hit the destination, add that too
+                    // but we might not hit the destination if we want to stop short
+                    sketchyPts.add(target)
+                }
+            }
+        }
+        return sketchyPts
+    }
+
+    return sketchify(if (bendLayers != null) {
         val daisyChain = mutableListOf(barePoints[0])
 
         for(i in 1 until barePoints.size - 1) {
@@ -31,9 +83,9 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, readabilityOffse
                 val prev = p0.add(p1.negated()) // Direction towards previous
                 val next = p2.add(p1.negated()) // Direction towards next
 
-                val spacing = angleBetween(prev, next) / 6.0
+                val spacing = angleBetween(prev, next) / 3.0
                 val tangent = prev.scale(readabilityOffset * layer)
-                for(j in 0..6){
+                for(j in 0..3){
                     daisyChain.add(p1.add(rotate(tangent, (spacing * j).toFloat())))
                 }
             }else{
@@ -51,7 +103,7 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, readabilityOffse
         daisyChain
     }else{
         barePoints
-    }
+    })
 }
 
 fun rotate(vec: Vec2, theta: Float): Vec2 {

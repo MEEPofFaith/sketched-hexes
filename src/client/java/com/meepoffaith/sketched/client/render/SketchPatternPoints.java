@@ -38,12 +38,14 @@ public class SketchPatternPoints{
 
     private static final ConcurrentMap<String, SketchPatternPoints> CACHED_STATIC_POINTS = new ConcurrentHashMap<>();
 
-    public SketchPatternPoints(SketchedPatternLike patternlike, PatternSettings patSets){
+    public SketchPatternPoints(SketchedPatternLike patternlike, PatternSettings patSets, double seed){
         List<Vec2> dots = patternlike.getNonSketchyPoints();
 
         // always do space calculations with the static version of the pattern
         // so that it doesn't jump around resizing itself.
-        List<Vec2> zappyPoints = SketchedRenderLib.makeSketchy(dots, patternlike.bendLayers(), patSets.getReadabilityOffset());
+        List<Vec2> zappyPoints = SketchedRenderLib.makeSketchy(dots, patternlike.bendLayers(),
+            patSets.getHops(), patSets.getVariance(), patSets.getSpeed(), patSets.getFlowIrregular(),
+            patSets.getReadabilityOffset(), seed);
 
 
         this.sketchyPoints = ImmutableList.copyOf(zappyPoints);
@@ -126,9 +128,9 @@ public class SketchPatternPoints{
      * This is used in rendering static patterns and positioning non-static patterns.
      *
      */
-    public static SketchPatternPoints getStaticPoints(SketchedPatternLike patternlike, PatternSettings patSets){
-        String cacheKey = patternlike.getName() + "-" + patSets.getName();
+    public static SketchPatternPoints getStaticPoints(SketchedPatternLike patternlike, PatternSettings patSets, double seed){
+        String cacheKey = patternlike.getName() + "-" + patSets.getName() + "-" + seed;
 
-        return CACHED_STATIC_POINTS.computeIfAbsent(cacheKey, (key) -> new SketchPatternPoints(patternlike, patSets) );
+        return CACHED_STATIC_POINTS.computeIfAbsent(cacheKey, (key) -> new SketchPatternPoints(patternlike, patSets, seed) );
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
+import java.util.Set;
 
 // Based on base Hex's sketchyPattern renderer.
 // https://github.com/FallingColors/HexMod/blob/main/Common/src/main/java/at/petrak/hexcasting/client/render/PatternRenderer.java
@@ -40,9 +41,20 @@ public class SketchedPatternRenderer{
          */
     public static void renderPattern(SketchedPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         var oldShader = RenderSystem.getShader();
-        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets);
+        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
 
-        List<Vec2> sketchyPattern = staticPoints.sketchyPoints;
+        List<Vec2> sketchyPattern;
+
+        if(patSets.getSpeed() == 0){
+            sketchyPattern = staticPoints.sketchyPoints;
+        }else{
+            List<Vec2> nonSketchyPoints = patternlike.getNonSketchyPoints();
+            List<Integer> dupIndices = SketchedRenderLib.findLayersVecs(nonSketchyPoints);
+            sketchyPattern = SketchedRenderLib.makeSketchy(nonSketchyPoints, dupIndices,
+                patSets.getHops(), patSets.getVariance(), patSets.getSpeed(), patSets.getFlowIrregular(),
+                patSets.getReadabilityOffset(), seed);
+        }
+
         List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
 
         if(FastColor.ARGB32.alpha(patColors.outerEndColor()) != 0 && FastColor.ARGB32.alpha(patColors.outerStartColor()) != 0){
