@@ -3,14 +3,18 @@
 package com.meepoffaith.sketched.client.render
 
 import at.petrak.hexcasting.api.mod.HexConfig
+import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.render.CAP_THETA
 import at.petrak.hexcasting.client.render.VCDrawHelper
+import at.petrak.hexcasting.client.render.getNoise
 import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.FastColor.ARGB32
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
 import org.joml.Matrix4f
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 fun drawLineSeq(
     mat: Matrix4f,
@@ -112,6 +116,7 @@ fun drawLineSeq(
         vcHelper.vertex(vc, color2, p2, mat)
         vcHelper.vertex(vc, color2, p2Down, mat)
 
+        /*
         if (i > 0) {
             // Draw the connector to the next line segment
             val sangle = joinAngles[i]
@@ -147,6 +152,7 @@ fun drawLineSeq(
                 }
             }
         }
+         */
     }
     vcHelper.vcEndDrawer(vc)
 
@@ -170,4 +176,94 @@ fun rotate(vec: Vec2, theta: Float): Vec2 {
     val cos = Mth.cos(theta)
     val sin = Mth.sin(theta)
     return Vec2(vec.x * cos - vec.y * sin, vec.y * cos + vec.x * sin)
+}
+
+/**
+ * Split up a sequence of linePoints with a sketchy effect.
+ * Loosely based on RenderLib.makeZappy
+ * @param hops: rough number of points to subdivide each segment into
+ */
+fun makeSketchy(
+    barePoints: List<Vec2>, dupIndices: Set<Int>?, hops: Int, variance: Float, flowIrregular: Float,
+    readabilityOffset: Float, lastSegmentLenProportion: Float, seed: Double
+): List<Vec2> {
+    // Nothing in, nothing out
+    if(barePoints.isEmpty()) {
+        return emptyList()
+    }
+    fun sketchify(points: List<Vec2>, truncateLast: Boolean): List<Vec2> {
+        val scaleVariance = { it: Double -> 1.0.coerceAtMost(8 * (0.5 - abs(0.5 - it))) }
+        // Create our output list of zap points
+        val sketchyPts = ArrayList<Vec2>(points.size * hops)
+        sketchyPts.add(points[0])
+        // For each segment in the original...
+        for ((i, pair) in points.zipWithNext().withIndex()) {
+            val (src, target) = pair
+            val delta = target.add(src.negated())
+            // Take hop distance
+            val hopDist = Mth.sqrt(src.distanceToSqr(target)) / hops
+            // Compute how big the radius of variance should be
+            val maxVariance = hopDist * variance
+
+            // for a list of length n, there will be n-1 pairs,
+            // and so the last index will be (n-1)-1
+            val maxJ = if (truncateLast && i == points.size - 2) {
+                (lastSegmentLenProportion * hops.toFloat()).roundToInt()
+            } else hops
+
+            for (j in 1..maxJ) {
+                val progress = j.toDouble() / (hops + 1)
+                // Add the next hop...
+                val pos = src.add(delta.scale(progress.toFloat()))
+                // as well as some random variance...
+                // (We use i, j (segment #, subsegment #) as seeds for the Perlin noise)
+                val minorPerturb = getNoise(i.toDouble(), j.toDouble(), 0.0) * flowIrregular
+                val theta = (3 * getNoise(
+                    i + progress + minorPerturb,
+                    1337.0,
+                    seed
+                ) * TAU).toFloat()
+                val r = (getNoise(
+                    i + progress,
+                    69420.0,
+                    seed
+                ) * maxVariance * scaleVariance(progress)).toFloat()
+                val randomHop = Vec2(r * Mth.cos(theta), r * Mth.sin(theta))
+                // Then record the new location.
+                sketchyPts.add(pos.add(randomHop))
+
+                if (j == hops) {
+                    // Finally, we hit the destination, add that too
+                    // but we might not hit the destination if we want to stop short
+                    sketchyPts.add(target)
+                }
+            }
+        }
+        return sketchyPts
+    }
+
+    val points = mutableListOf<Vec2>()
+    val daisyChain = mutableListOf<Vec2>()
+    return if (dupIndices != null) {
+        for ((i, pair) in barePoints.zipWithNext().withIndex()) {
+            val (head, tail) = pair
+            val tangent = tail.add(head.negated()).scale(readabilityOffset)
+            if (i != 0 && dupIndices.contains(i)) {
+                daisyChain.add(head.add(tangent))
+            } else {
+                daisyChain.add(head)
+            }
+            if (i == barePoints.size - 2) {
+                daisyChain.add(tail)
+                points.addAll(sketchify(daisyChain, true))
+            } else if (dupIndices.contains(i + 1)) {
+                daisyChain.add(tail.add(tangent.negated()))
+                points.addAll(sketchify(daisyChain, false))
+                daisyChain.clear()
+            }
+        }
+        points
+    } else {
+        sketchify(barePoints, true)
+    }
 }

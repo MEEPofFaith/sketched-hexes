@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
 
-// Based on base Hex's pattern renderer.
+// Based on base Hex's sketchyPattern renderer.
 // https://github.com/FallingColors/HexMod/blob/main/Common/src/main/java/at/petrak/hexcasting/client/render/PatternRenderer.java
 // Uses identical method inputs for uhhhhhhhhhhhhhhhhh reasons.
 public class SketchedPatternRenderer{
@@ -23,25 +23,25 @@ public class SketchedPatternRenderer{
     }
 
     /**
-     * Renders a pattern (or rather a pattern-like) according to the given settings.
-     * @param patternlike the pattern (or more generally the lines) to render.
+     * Renders a sketchyPattern (or rather a sketchyPattern-like) according to the given settings.
+     * @param patternlike the sketchyPattern (or more generally the lines) to render.
      * @param ps pose/matrix stack to render based on. (0,0) is treated as the top left corner. The size of the render is determined by patSets.
      * @param worldlyBits used for rendering with light/normals/render-layers if possible. This is optional and probably shouldn't be used for UI rendering.
-     * @param patSets settings that control how the pattern is drawn.
-     * @param patColors colors to use for drawing the pattern and dots.
+     * @param patSets settings that control how the sketchyPattern is drawn.
+     * @param patColors colors to use for drawing the sketchyPattern and dots.
      * @param seed seed to use for zappy wobbles.
      * @param resPerUnit the texture resolution per pose unit space to be used *if* the texture renderer is used.
      */
     public static void renderPattern(HexPatternLike patternlike, PoseStack ps, @Nullable PatternRenderer.WorldlyBits worldlyBits, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         var oldShader = RenderSystem.getShader();
-        HexPatternPoints staticPoints = HexPatternPoints.getStaticPoints(patternlike, patSets, seed);
-        List<Vec2> pattern = patternlike.getNonZappyPoints();
-        List<Vec2> zappyRenderSpace = staticPoints.scaleVecs(pattern);
+        SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
+        List<Vec2> sketchyPattern = staticPoints.sketchyPoints;
+        List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(sketchyPattern);
 
-        SketchedRenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
+        SketchedRenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getOuterWidth(staticPoints.finalScale),
             patColors.outerStartColor(), patColors.outerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, outerZ));
 
-        SketchedRenderLib.drawLineSeq(ps.last().pose(), zappyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
+        SketchedRenderLib.drawLineSeq(ps.last().pose(), sketchyRenderSpace, (float)patSets.getInnerWidth(staticPoints.finalScale),
             patColors.innerStartColor(), patColors.innerEndColor(), VCDrawHelper.getHelper(worldlyBits, ps, innerZ));
 
         RenderSystem.setShader(() -> oldShader);
