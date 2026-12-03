@@ -252,7 +252,7 @@ fun makeSketchy(
             val next = p2.add(p1.negated()) // Direction towards next
             val angle = angleBetween(prev, next)
 
-            if(dupIndices[i - 1] > 0 && abs(angle - Mth.PI) > 0.001) {
+            if(dupIndices[i - 1] > 0 && abs(abs(angle) - Mth.PI) > 0.001) {
                 val spacing = angle / 6.0
                 val tangent = prev.scale(readabilityOffset)
                 for(j in 0..6){
@@ -264,7 +264,7 @@ fun makeSketchy(
         }
         daisyChain.add(barePoints[barePoints.size - 1])
 
-        sketchify(daisyChain, dupIndices[barePoints.size - 1] > 0)
+        sketchify(daisyChain, true)
     } else {
         sketchify(barePoints, true)
     }
