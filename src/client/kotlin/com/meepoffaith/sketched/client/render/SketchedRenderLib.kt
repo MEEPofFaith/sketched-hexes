@@ -2,20 +2,17 @@
 
 package com.meepoffaith.sketched.client.render
 
+import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.mod.HexConfig
-import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.render.CAP_THETA
 import at.petrak.hexcasting.client.render.VCDrawHelper
-import at.petrak.hexcasting.client.render.getNoise
 import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.FastColor.ARGB32
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
 import org.joml.Matrix4f
-import java.util.Objects
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import java.util.*
 
 fun drawLineSeq(
     mat: Matrix4f,
@@ -178,16 +175,15 @@ fun rotate(vec: Vec2, theta: Float): Vec2 {
 /**
  * Split up a sequence of linePoints with a sketchy effect.
  */
-fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffset: Float): List<Vec2> {
+fun makeSketchy(barePoints: List<Vec2>, bendLayers: HashMap<Int, Int>?, readabilityOffset: Float): List<Vec2> {
     // Nothing in, nothing out
     if(barePoints.isEmpty()) {
         return emptyList()
     }
 
-    return if (dupIndices != null) {
+    return if (bendLayers != null) {
         // Main changes are in this area
         val daisyChain = mutableListOf(barePoints[0])
-        val layers = HashMap<Int, Int>()
 
         for(i in 2 until barePoints.size) {
             val p0 = barePoints[i - 2]
@@ -197,11 +193,9 @@ fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffse
             val prev = p0.add(p1.negated()) // Direction towards previous
             val next = p2.add(p1.negated()) // Direction towards next
             val angle = angleBetween(prev, next)
+            val layer = bendLayers.computeIfAbsent(i){ 0 }
 
-            if(dupIndices[i - 1] > 0 && abs(abs(angle) - Mth.PI) > 0.001) {
-                val pHash = Objects.hash(p1.x, p1.y) // Mojank, why
-                val layer = layers.computeIfAbsent(pHash) { 0 } + 1
-                layers[pHash] = layer
+            if(layer > 0) {
                 val spacing = angle / 6.0
                 val tangent = prev.scale(readabilityOffset * layer)
                 for(j in 0..6){
@@ -214,7 +208,7 @@ fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffse
 
         val secondLast = barePoints[barePoints.size - 2]
         val last = barePoints[barePoints.size - 1]
-        val layer = layers.computeIfAbsent(Objects.hash(last.x, last.y)) { 0 } + 1
+        val layer = bendLayers.computeIfAbsent(barePoints.size - 1) { 0 } + 1
         val tangent = secondLast.add(last.negated()).scale(readabilityOffset * layer)
 
         daisyChain.add(last.add(tangent))
@@ -241,6 +235,89 @@ fun <T> countDuplicateIndices(pts: Iterable<T>): List<Int> {
         counts[pt] = count
     }
     return found
+}
+
+// Not sure why I can't reference the one in RenderLib
+fun <T> findDupIndices(pts: Iterable<T>): Set<Int> {
+    val dedup = HashMap<T, Int>()
+    val found = HashSet<Int>()
+    for ((i, pt) in pts.withIndex()) {
+        val ix = dedup[pt]
+        if (ix != null) {
+            found.add(i)
+            found.add(ix)
+        } else {
+            dedup[pt] = i
+        }
+    }
+    return found
+}
+
+fun findLayersCoords(pts: List<HexCoord>): HashMap<Int, Int> {
+    val dupes = findDupIndices(pts)
+    val indexBends = mutableListOf<PatternBend>()
+    val dupeBends = HashMap<HexCoord, HashSet<PatternBend>>()
+    for(i in dupes){
+        val bends = dupeBends.computeIfAbsent(pts[i]){ hashSetOf() }
+        var bend = PatternBend.END
+        if(i != 0 && i != pts.size - 1){
+            bend = PatternBend.get(pts[i - 1], pts[i], pts[i + 1])
+        }
+        bends.add(bend)
+        indexBends.add(bend)
+        dupeBends[pts[i]] = bends
+    }
+    return computeLayers(pts, indexBends, dupeBends)
+}
+
+fun findLayersVecs(badPts: List<Vec2>): HashMap<Int, Int> {
+    val pts = badPts.map{ v -> Vec2ButNotHorrible(v) } // Mojang, why
+
+    val dupes = findDupIndices(pts)
+    val indexBends = mutableListOf<PatternBend>()
+    val dupeBends = HashMap<Vec2ButNotHorrible, HashSet<PatternBend>>()
+    for(i in dupes){
+        val bends = dupeBends.computeIfAbsent(pts[i]){ hashSetOf() }
+        var bend = PatternBend.END
+        if(i != 0 && i != pts.size - 1){
+            bend = PatternBend.get(pts[i - 1], pts[i], pts[i + 1])
+        }
+        bends.add(bend)
+        indexBends.add(bend)
+        dupeBends[pts[i]] = bends
+    }
+    return computeLayers(pts, indexBends, dupeBends)
+}
+
+private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, dupeBends: HashMap<T, HashSet<PatternBend>>): HashMap<Int, Int>{
+    // No dupes, no need to check
+    if(dupeBends.isEmpty()) return HashMap()
+
+    val hasObtuse = HashSet<T>()
+    val layers = HashMap<Int, Int>()
+    for((i, pt) in pts.withIndex()){
+        if(i == 0 || indexBends[i] == PatternBend.STRAIGHT || !dupeBends.containsKey(pt)) continue
+
+        var layer = 0
+        val bends = dupeBends[pt]!!
+        val hasStraight = bends.contains(PatternBend.STRAIGHT)
+        val hasEnd = bends.contains(PatternBend.END)
+
+        // Has straight or end -> Bends always at least 1 layer out
+        if(hasStraight || hasEnd){
+            layer++
+        }
+        if(indexBends[i] == PatternBend.OBTUSE){
+            // Has end or no straight -> Second obtuse is an extra layer out
+            if(!hasStraight && hasObtuse.contains(pt)){
+                layer++
+            }
+            hasObtuse.add(pt)
+        }
+
+        layers[i] = layer
+    }
+    return layers
 }
 
 

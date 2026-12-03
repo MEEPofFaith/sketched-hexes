@@ -4,8 +4,8 @@ import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.client.render.HexPatternLike;
 import net.minecraft.world.phys.Vec2;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * About identical to HexPatternLike
@@ -14,7 +14,7 @@ import java.util.Objects;
 public interface SketchedPatternLike{
     List<Vec2> getNonSketchyPoints();
     String getName();
-    List<Integer> countDups();
+    HashMap<Integer, Integer> bendLayers();
 
     static SketchedPatternLike of(HexPattern pat){
         return new SketchedPatternOfAnActualHexPattern(pat);
@@ -37,8 +37,9 @@ public interface SketchedPatternLike{
             return pat.getStartDir() + "-" + pat.anglesSignature();
         }
 
-        public List<Integer> countDups(){
-            return SketchedRenderLib.countDuplicateIndices(pat.positions());
+        @Override
+        public HashMap<Integer, Integer> bendLayers(){
+            return SketchedRenderLib.findLayersCoords(pat.positions());
         }
     }
 
@@ -51,19 +52,9 @@ public interface SketchedPatternLike{
             return name;
         }
 
-        public List<Integer> countDups(){
-            return SketchedRenderLib.countDuplicateIndices(
-                lines().stream().map(p ->
-                    // I hate mojang
-                    new Vec2(p.x, p.y){
-                        @Override public boolean equals(Object other){
-                            if(other instanceof Vec2 otherVec) return p.equals(otherVec);
-                            return false;
-                        }
-
-                        @Override public int hashCode(){ return Objects.hash(p.x, p.y); }
-                    }).toList()
-            );
+        @Override
+        public HashMap<Integer, Integer> bendLayers(){
+            return SketchedRenderLib.findLayersVecs(lines);
         }
     }
 }

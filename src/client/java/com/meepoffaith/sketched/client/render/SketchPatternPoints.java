@@ -43,7 +43,7 @@ public class SketchPatternPoints{
 
         // always do space calculations with the static version of the pattern
         // so that it doesn't jump around resizing itself.
-        List<Vec2> zappyPoints = SketchedRenderLib.makeSketchy(dots, patternlike.countDups(), patSets.getReadabilityOffset());
+        List<Vec2> zappyPoints = SketchedRenderLib.makeSketchy(dots, patternlike.bendLayers(), patSets.getReadabilityOffset());
 
 
         this.sketchyPoints = ImmutableList.copyOf(zappyPoints);
