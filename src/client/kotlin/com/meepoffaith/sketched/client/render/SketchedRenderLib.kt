@@ -13,6 +13,7 @@ import net.minecraft.util.FastColor.ARGB32
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
 import org.joml.Matrix4f
+import java.util.Objects
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -186,6 +187,7 @@ fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffse
     return if (dupIndices != null) {
         // Main changes are in this area
         val daisyChain = mutableListOf(barePoints[0])
+        val layers = HashMap<Int, Int>()
 
         for(i in 2 until barePoints.size) {
             val p0 = barePoints[i - 2]
@@ -197,8 +199,11 @@ fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffse
             val angle = angleBetween(prev, next)
 
             if(dupIndices[i - 1] > 0 && abs(abs(angle) - Mth.PI) > 0.001) {
+                val pHash = Objects.hash(p1.x, p1.y) // Mojank, why
+                val layer = layers.computeIfAbsent(pHash) { 0 } + 1
+                layers[pHash] = layer
                 val spacing = angle / 6.0
-                val tangent = prev.scale(readabilityOffset)
+                val tangent = prev.scale(readabilityOffset * layer)
                 for(j in 0..6){
                     daisyChain.add(p1.add(rotate(tangent, (spacing * j).toFloat())))
                 }
@@ -209,7 +214,8 @@ fun makeSketchy(barePoints: List<Vec2>, dupIndices: List<Int>?, readabilityOffse
 
         val secondLast = barePoints[barePoints.size - 2]
         val last = barePoints[barePoints.size - 1]
-        val tangent = secondLast.add(last.negated()).scale(readabilityOffset)
+        val layer = layers.computeIfAbsent(Objects.hash(last.x, last.y)) { 0 } + 1
+        val tangent = secondLast.add(last.negated()).scale(readabilityOffset * layer)
 
         daisyChain.add(last.add(tangent))
 
@@ -236,3 +242,5 @@ fun <T> countDuplicateIndices(pts: Iterable<T>): List<Int> {
     }
     return found
 }
+
+
