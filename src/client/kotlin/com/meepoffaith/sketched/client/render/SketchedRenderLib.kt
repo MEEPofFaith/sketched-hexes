@@ -172,22 +172,22 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
         var layer = 0
         val hasStraight = bends.find{ b -> b.bendType() == STRAIGHT} != null
         val hasStart = bends.find{ b -> b.bendType() == START} != null
-        val hasObtuse = bends.find{ b -> b.bendType() == OBTUSE} != null
+        val obtuses = bends.filter{ b -> b.bendType() == OBTUSE }
 
         if(
             hasStraight || bend.bendType() == END || hasStart ||
-            (bend.bendType() == ACUTE && hasObtuse)
+            (bend.bendType() == ACUTE && obtuses.isNotEmpty())
         ){
             layer++
         }
         if(!hasStraight){
-            if(bend.bendType() == OBTUSE){
+            if(bend.bendType() == OBTUSE && obtuses.size == 2 && obtuses[0].obtuseCrosses(obtuses[1])){
                 if(ptObtused.contains(pt)){
                     layer++
                 }
                 ptObtused.add(pt)
             }
-            if(!hasObtuse && !hasStart && bend.bendType() == ACUTE){
+            if(obtuses.isEmpty() && !hasStart && bend.bendType() == ACUTE){
                 if(ptAcuted.contains(pt)){
                     layer++
                 }

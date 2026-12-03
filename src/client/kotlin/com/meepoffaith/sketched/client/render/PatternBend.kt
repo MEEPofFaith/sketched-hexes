@@ -10,6 +10,9 @@ import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
+/**
+ * Contains a direction pointing into a point, and a direction pointing away from that point
+ */
 class PatternBend(val dirIn: HexDir?, val dirOut: HexDir?) {
     enum class BendType{
         STRAIGHT, ACUTE, OBTUSE, START, END;
@@ -25,6 +28,16 @@ class PatternBend(val dirIn: HexDir?, val dirOut: HexDir?) {
             LEFT, RIGHT -> BendType.OBTUSE
             LEFT_BACK, RIGHT_BACK -> BendType.ACUTE
         }
+    }
+
+    /**
+     * Whether two obtuse bends cross over each other.
+     * Assume this and the other bend are both obtuse.
+     */
+    fun obtuseCrosses(other: PatternBend): Boolean{
+        val inAligned = dirIn == other.dirOut || dirIn == other.dirIn!!.rotatedBy(BACK)
+        val outAligned = dirOut == other.dirIn || dirOut == other.dirOut!!.rotatedBy(BACK)
+        return !inAligned || !outAligned
     }
 
     companion object{
