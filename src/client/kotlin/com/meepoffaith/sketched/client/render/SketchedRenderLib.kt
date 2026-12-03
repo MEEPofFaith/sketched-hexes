@@ -181,7 +181,7 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
             layer++
         }
         if(!hasStraight){
-            if(bend.bendType() == OBTUSE && obtuses.size == 2 && obtuses[0].obtuseCrosses(obtuses[1])){
+            if(obtuses.size == 2 && bend.bendType() == OBTUSE && (!hasStart || obtuses[0].obtuseCrosses(obtuses[1]))){
                 if(ptObtused.contains(pt)){
                     layer++
                 }
