@@ -159,6 +159,7 @@ fun findLayersVecs(badPts: List<Vec2>): List<Int> {
 
 private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, pointBends: HashMap<T, MutableList<PatternBend>>): List<Int>{
     val layers = mutableListOf<Int>()
+    val ptAcuted = HashSet<T>()
     val ptObtused = HashSet<T>()
     for((i, pt) in pts.withIndex()){
         val bends = pointBends[pt]!!
@@ -170,18 +171,28 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
 
         var layer = 0
         val hasStraight = bends.contains(STRAIGHT)
+        val hasStart = bends.contains(START)
+        val hasObtuse = bends.contains(OBTUSE)
 
         if(
-            hasStraight || bend == END || bends.contains(START) ||
-            (bend == ACUTE && bends.contains(OBTUSE))
+            hasStraight || bend == END || hasStart ||
+            (bend == ACUTE && hasObtuse)
         ){
             layer++
         }
-        if(!hasStraight && bend == OBTUSE){
-            if(ptObtused.contains(pt)){
-                layer++
+        if(!hasStraight){
+            if(bend == OBTUSE){
+                if(ptObtused.contains(pt)){
+                    layer++
+                }
+                ptObtused.add(pt)
             }
-            ptObtused.add(pt)
+            if(!hasObtuse && !hasStart && bend == ACUTE){
+                if(ptAcuted.contains(pt)){
+                    layer++
+                }
+                ptAcuted.add(pt)
+            }
         }
 
         layers.add(layer)
