@@ -3,6 +3,7 @@
 package com.meepoffaith.sketched.client.render
 
 import at.petrak.hexcasting.api.casting.math.HexCoord
+import com.meepoffaith.sketched.SketchedHexes
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.Vec2
 import com.meepoffaith.sketched.client.render.PatternBend.*
@@ -21,17 +22,17 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, readabilityOffse
         val daisyChain = mutableListOf(barePoints[0])
 
         for(i in 2 until barePoints.size) {
-            val p0 = barePoints[i - 2]
             val p1 = barePoints[i - 1]
-            val p2 = barePoints[i]
-
-            val prev = p0.add(p1.negated()) // Direction towards previous
-            val next = p2.add(p1.negated()) // Direction towards next
-            val angle = angleBetween(prev, next)
-            val layer = bendLayers[i]
+            val layer = bendLayers[i - 1]
 
             if(layer > 0) {
-                val spacing = angle / 6.0
+                val p0 = barePoints[i - 2]
+                val p2 = barePoints[i]
+
+                val prev = p0.add(p1.negated()) // Direction towards previous
+                val next = p2.add(p1.negated()) // Direction towards next
+
+                val spacing = angleBetween(prev, next) / 6.0
                 val tangent = prev.scale(readabilityOffset * layer)
                 for(j in 0..6){
                     daisyChain.add(p1.add(rotate(tangent, (spacing * j).toFloat())))
@@ -69,47 +70,44 @@ fun angleBetween(vec1: Vec2, vec2: Vec2): Float {
 
 fun findLayersCoords(pts: List<HexCoord>): List<Int> {
     val indexBends = mutableListOf<PatternBend>()
-    val dupeBends = HashMap<HexCoord, HashSet<PatternBend>>()
-    for(i in 0 until pts.size){
-        val bends = dupeBends.computeIfAbsent(pts[i]){ hashSetOf() }
+    val pointBends = HashMap<HexCoord, MutableList<PatternBend>>()
+    for((i, pt) in pts.withIndex()){
+        val bends = pointBends.computeIfAbsent(pt){ mutableListOf() }
         var bend = END
         if(i != 0 && i != pts.size - 1){
-            bend = PatternBend.get(pts[i - 1], pts[i], pts[i + 1])
+            bend = PatternBend.get(pts[i - 1], pt, pts[i + 1])
         }
-        bends.add(bend)
         indexBends.add(bend)
-        dupeBends[pts[i]] = bends
+        bends.add(bend)
+        pointBends[pt] = bends
     }
-    return computeLayers(pts, indexBends, dupeBends)
+    return computeLayers(pts, indexBends, pointBends)
 }
 
 fun findLayersVecs(badPts: List<Vec2>): List<Int> {
     val pts = badPts.map{ v -> Vec2ButNotHorrible(v) } // Mojang, why
 
     val indexBends = mutableListOf<PatternBend>()
-    val dupeBends = HashMap<Vec2ButNotHorrible, HashSet<PatternBend>>()
-    for(i in 0 until pts.size){
-        val bends = dupeBends.computeIfAbsent(pts[i]){ hashSetOf() }
+    val pointBends = HashMap<Vec2ButNotHorrible, MutableList<PatternBend>>()
+    for((i, pt) in pts.withIndex()){
+        val bends = pointBends.computeIfAbsent(pt){ mutableListOf() }
         var bend = END
         if(i != 0 && i != pts.size - 1){
-            bend = PatternBend.get(pts[i - 1], pts[i], pts[i + 1])
+            bend = PatternBend.get(pts[i - 1], pt, pts[i + 1])
         }
-        bends.add(bend)
         indexBends.add(bend)
-        dupeBends[pts[i]] = bends
+        bends.add(bend)
+        pointBends[pt] = bends
     }
-    return computeLayers(pts, indexBends, dupeBends)
+    return computeLayers(pts, indexBends, pointBends)
 }
 
-private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, dupeBends: HashMap<T, HashSet<PatternBend>>): List<Int>{
-    // No dupes, no need to check
-    if(dupeBends.isEmpty()) return emptyList()
-
-    val hasObtuse = HashSet<T>()
+private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, pointBends: HashMap<T, MutableList<PatternBend>>): List<Int>{
     val layers = mutableListOf<Int>()
+    val ptObtused = HashSet<T>()
     for((i, pt) in pts.withIndex()){
-        val bends = dupeBends[pt]!!
-        if(i == 0 || indexBends[i] == STRAIGHT || bends.size == 1){
+        val bends = pointBends[pt]!!
+        if(i == 0 || indexBends[i] == STRAIGHT || (i < pts.size - 1 && bends.size <= 1)){
             layers.add(0)
             continue
         }
@@ -122,12 +120,10 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, dupeB
         if(hasStraight || hasEnd || (indexBends[i] == ACUTE && bends.contains(OBTUSE))){
             layer++
         }
-        if(indexBends[i] == OBTUSE){
+        if((!hasStraight || hasEnd) && indexBends[i] == OBTUSE){
             // Has end or no straight -> Second obtuse is an extra layer out
-            if(!hasStraight && hasObtuse.contains(pt)){
-                layer++
-            }
-            hasObtuse.add(pt)
+            if(ptObtused.contains(pt)) layer++
+            ptObtused.add(pt)
         }
 
         layers.add(layer)
