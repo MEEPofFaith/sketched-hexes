@@ -30,15 +30,13 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
 
     private interface ClientConfigAccess{
         boolean sketchBook();
-        boolean sketchScrolls();
         boolean sketchTooltip();
-        boolean sketchSlate();
+        boolean sketchScrolls();
         boolean sketchStaff();
 
         boolean DEFAULT_SKETCH_BOOK = true;
-        boolean DEFAULT_SKETCH_SCROLLS = true;
         boolean DEFAULT_SKETCH_TOOLTIP = true;
-        boolean DEFAULT_SKETCH_SLATE = false;
+        boolean DEFAULT_SKETCH_SCROLLS = true;
         boolean DEFAULT_SKETCH_STAFF = false;
     }
 
@@ -47,11 +45,9 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
         @ConfigEntry.Gui.NoTooltip
         private boolean sketch_book = DEFAULT_SKETCH_BOOK;
         @ConfigEntry.Gui.NoTooltip
-        private boolean sketch_scrolls = DEFAULT_SKETCH_SCROLLS;
-        @ConfigEntry.Gui.NoTooltip
         private boolean sketch_tooltip = DEFAULT_SKETCH_TOOLTIP;
         @ConfigEntry.Gui.NoTooltip
-        private boolean sketch_slate = DEFAULT_SKETCH_SLATE;
+        private boolean sketch_scrolls = DEFAULT_SKETCH_SCROLLS;
         @ConfigEntry.Gui.NoTooltip
         private boolean sketch_staff = DEFAULT_SKETCH_STAFF;
 
@@ -59,16 +55,12 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
             return sketch_book;
         }
 
-        public boolean sketchScrolls(){
-            return sketch_scrolls;
-        }
-
         public boolean sketchTooltip(){
             return sketch_tooltip;
         }
 
-        public boolean sketchSlate(){
-            return sketch_slate;
+        public boolean sketchScrolls(){
+            return sketch_scrolls;
         }
 
         public boolean sketchStaff(){

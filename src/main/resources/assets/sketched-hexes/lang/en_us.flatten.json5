@@ -3,9 +3,8 @@
     "title": "Sketched Patterns Config",
     "option.client": {
       "sketch_book": "Apply to patterns in the book",
-      "sketch_scrolls": "Apply to placed scrolls",
       "sketch_tooltip": "Apply to tooltips",
-      "sketch_slate": "Apply to slates",
+      "sketch_scrolls": "Apply to placed scrolls",
       "sketch_staff": "Apply to staffcasting GUI"
     }
   }
