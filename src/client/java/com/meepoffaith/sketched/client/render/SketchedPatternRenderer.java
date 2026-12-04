@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
 
 import java.util.List;
@@ -84,7 +85,9 @@ public class SketchedPatternRenderer{
         // render dots and grid dynamically
 
         if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
-            RenderLib.drawSpot(ps.last().pose(), staticPoints.dotsScaled.get(0), (float)patSets.getStartDotRadius(staticPoints.finalScale),
+            List<Vec2> nonSketchyPoints = patternlike.getNonSketchyPoints();
+            Vec2 dir = nonSketchyPoints.get(1).add(nonSketchyPoints.get(0).negated());
+            SketchedRenderLib.drawArrow(ps.last().pose(), staticPoints.dotsScaled.get(0), (float)Mth.atan2(dir.x, dir.y), (float)patSets.getStartDotRadius(staticPoints.finalScale),
                 patColors.startingDotColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
         }
 
