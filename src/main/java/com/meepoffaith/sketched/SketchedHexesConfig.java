@@ -48,7 +48,7 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
         private boolean sketch_tooltip = DEFAULT_SKETCH_TOOLTIP;
         @ConfigEntry.Gui.NoTooltip
         private boolean sketch_scrolls = DEFAULT_SKETCH_SCROLLS;
-        @ConfigEntry.Gui.NoTooltip
+        @ConfigEntry.Gui.Tooltip
         private boolean sketch_staff = DEFAULT_SKETCH_STAFF;
 
         public boolean sketchBook(){

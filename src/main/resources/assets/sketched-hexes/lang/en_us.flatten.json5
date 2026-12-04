@@ -5,7 +5,10 @@
       "sketch_book": "Apply to patterns in the book",
       "sketch_tooltip": "Apply to tooltips",
       "sketch_scrolls": "Apply to placed scrolls",
-      "sketch_staff": "Apply to staffcasting GUI"
+      "sketch_staff": {
+        "": "Apply to staffcasting GUI",
+        "@Tooltip": "Being animated requires re-calculating bend radii every frame.\nMay impact performance."
+      }
     }
   }
 }

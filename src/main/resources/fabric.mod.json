@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "sketched-hexes",
 	"version": "${version}",
-	"name": "Sketched Hexes",
+	"name": "Sketched Patterns",
 	"description": "Makes patterns drawn in the book and on scroll look more handwritten.",
 	"authors": [
 		"MEEP of Faith"
