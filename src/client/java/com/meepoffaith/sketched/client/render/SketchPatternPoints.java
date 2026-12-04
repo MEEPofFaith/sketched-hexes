@@ -132,6 +132,6 @@ public class SketchPatternPoints{
     }
 
     public static String getCacheKey(SketchedPatternLike patternlike, PatternSettings patSets, double seed){
-        return patternlike.getName() + "-" + patSets.getName() + "-" + seed;
+        return (patternlike.getName() + "-" + patSets.getName() + "-" + seed).toLowerCase();
     }
 }

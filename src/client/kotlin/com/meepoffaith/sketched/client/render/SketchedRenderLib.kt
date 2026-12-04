@@ -241,7 +241,7 @@ fun drawPatternFromPoints(
 fun drawArrow(mat: Matrix4f, point: Vec2, dir: Float, radius: Float, color: Int, vcHelper: VCDrawHelper){
     val vc = vcHelper.vcSetupAndSupply(VertexFormat.Mode.TRIANGLE_FAN);
     val fixDir = Mth.PI / 2 - dir // Why
-    
+
     val center = point.add(Vec2(Mth.cos(fixDir), Mth.sin(fixDir)).scale(-radius / 6))
     for(i in -2..2){
         val theta = (TAU * i / 6).toFloat()

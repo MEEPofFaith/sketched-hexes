@@ -1,6 +1,7 @@
 package com.meepoffaith.sketched.client.render;
 
 import at.petrak.hexcasting.client.render.PatternSettings;
+import com.meepoffaith.sketched.SketchedHexes;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -11,11 +12,14 @@ import net.minecraft.util.Tuple;
 import net.minecraft.world.phys.Vec2;
 
 import java.awt.geom.Line2D;
+import java.util.List;
 import java.util.*;
 import java.util.concurrent.*;
 
 /** 1:1 copy of PatternTextureManager, but for my sketched versions */
 public class SketchedTextureManager {
+
+    //TODO: remove if not needed anymore for comparison
     public static boolean useTextures = true;
     public static int repaintIndex = 0;
 
@@ -34,7 +38,7 @@ public class SketchedTextureManager {
             var patternTexture = patternTexturesToAdd.remove(patCacheKey);
             var oldPatternTexture = patternTextures.put(patCacheKey, patternTexture);
             inProgressPatterns.remove(patCacheKey);
-            if (oldPatternTexture != null)
+            if (oldPatternTexture != null) // TODO: is this needed? when does this ever happen?
                 for(ResourceLocation oldPatternTextureSingle : oldPatternTexture.values())
                     Minecraft.getInstance().getTextureManager().getTexture(oldPatternTextureSingle).close();
 
@@ -50,9 +54,7 @@ public class SketchedTextureManager {
                 var slowTextures = createTextures(patternlike, patSets, seed, resPerUnit);
 
                 // TextureManager#register doesn't look very thread-safe, so move back to the main thread after the slow part is done
-                Minecraft.getInstance().execute(() -> {
-                    registerTextures(patCacheKey, slowTextures);
-                });
+                Minecraft.getInstance().execute(() -> registerTextures(patCacheKey, slowTextures));
             });
         }
         return Optional.empty();
@@ -61,14 +63,14 @@ public class SketchedTextureManager {
     private static Map<String, DynamicTexture> createTextures(SketchedPatternLike patternlike, PatternSettings patSets, double seed, int resPerUnit) {
         SketchPatternPoints staticPoints = SketchPatternPoints.getStaticPoints(patternlike, patSets, seed);
 
-        List<Vec2> zappyRenderSpace = staticPoints.scaleVecs(staticPoints.sketchyPoints);
+        List<Vec2> sketchyRenderSpace = staticPoints.scaleVecs(staticPoints.sketchyPoints);
 
         Map<String, DynamicTexture> patTexts = new HashMap<>();
 
-        NativeImage innerLines = drawLines(zappyRenderSpace, staticPoints, (float)patSets.getInnerWidth((staticPoints.finalScale)), resPerUnit);
+        NativeImage innerLines = drawLines(sketchyRenderSpace, staticPoints, (float)patSets.getInnerWidth((staticPoints.finalScale)), resPerUnit);
         patTexts.put("inner", new DynamicTexture(innerLines));
 
-        NativeImage outerLines = drawLines(zappyRenderSpace, staticPoints, (float)patSets.getOuterWidth((staticPoints.finalScale)), resPerUnit);
+        NativeImage outerLines = drawLines(sketchyRenderSpace, staticPoints, (float)patSets.getOuterWidth((staticPoints.finalScale)), resPerUnit);
         patTexts.put("outer", new DynamicTexture(outerLines));
 
         return patTexts;
@@ -77,7 +79,7 @@ public class SketchedTextureManager {
     private static Map<String, ResourceLocation> registerTextures(String patTextureKeyBase, Map<String, DynamicTexture> dynamicTextures) {
         Map<String, ResourceLocation> resLocs = new HashMap<>();
         for(Map.Entry<String, DynamicTexture> textureEntry : dynamicTextures.entrySet()){
-            String name = "hex_pattern_texture_" + patTextureKeyBase + "_" + textureEntry.getKey() + "_" + repaintIndex + ".png";
+            String name = "sketchy_pattern_texture_" + patTextureKeyBase + "_" + textureEntry.getKey() + "_" + repaintIndex + ".png";
             ResourceLocation resourceLocation = Minecraft.getInstance().getTextureManager().register(name, textureEntry.getValue());
             resLocs.put(textureEntry.getKey(), resourceLocation);
         }
