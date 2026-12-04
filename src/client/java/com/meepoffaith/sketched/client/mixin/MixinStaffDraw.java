@@ -15,7 +15,7 @@ import java.util.Set;
 
 @Mixin(GuiSpellcasting.class)
 abstract class MixinStaffDraw{
-    @WrapOperation(method = "render", at = @At(value = "INVOKE:ALL", target = "Lat/petrak/hexcasting/client/render/RenderLib;drawPatternFromPoints(Lorg/joml/Matrix4f;Ljava/util/List;Ljava/util/Set;ZIIFFFD)V"), remap = false)
+    @WrapOperation(method = "render", at = @At(value = "INVOKE:ALL", target = "Lat/petrak/hexcasting/client/render/RenderLib;drawPatternFromPoints(Lorg/joml/Matrix4f;Ljava/util/List;Ljava/util/Set;ZIIFFFD)V"))
     protected void sketched$staffRender(Matrix4f mat, List<? extends Vec2> points, Set<Integer> dupIndices, boolean drawLast, int tail, int head, float flowIrregular, float readabilityOffset, float lastSegmentLenProportion, double seed, Operation<Void> original){
         if(SketchedHexes.CONFIG.client.sketchStaff()){
             SketchedRenderLib.drawPatternFromPoints(mat, points, drawLast, tail, head, flowIrregular, readabilityOffset, seed);
