@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(PatternTooltipComponent.class)
 abstract class MixinTooltipDraw{
-    @Redirect(method = "renderImage", at = @At(value = "INVOKE", target = "Lat/petrak/hexcasting/client/render/PatternRenderer;renderPattern(Lat/petrak/hexcasting/api/casting/math/HexPattern;Lcom/mojang/blaze3d/vertex/PoseStack;Lat/petrak/hexcasting/client/render/PatternSettings;Lat/petrak/hexcasting/client/render/PatternColors;DI)V"))
+    @Redirect(method = "renderImage", at = @At(value = "INVOKE", target = "Lat/petrak/hexcasting/client/render/PatternRenderer;renderPattern(Lat/petrak/hexcasting/api/casting/math/HexPattern;Lcom/mojang/blaze3d/vertex/PoseStack;Lat/petrak/hexcasting/client/render/PatternSettings;Lat/petrak/hexcasting/client/render/PatternColors;DI)V"), remap = false)
     protected void sketched$render(HexPattern pattern, PoseStack ps, PatternSettings patSets, PatternColors patColors, double seed, int resPerUnit){
         if(SketchedHexes.CONFIG.client.sketchTooltip()){
             SketchedPatternRenderer.renderPattern(pattern, ps, patSets, patColors, seed, resPerUnit);

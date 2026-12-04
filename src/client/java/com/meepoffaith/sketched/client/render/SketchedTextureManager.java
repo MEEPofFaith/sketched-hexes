@@ -19,8 +19,6 @@ import java.util.concurrent.*;
 /** 1:1 copy of PatternTextureManager, but for my sketched versions */
 public class SketchedTextureManager {
 
-    //TODO: remove if not needed anymore for comparison
-    public static boolean useTextures = true;
     public static int repaintIndex = 0;
 
     private static final ConcurrentMap<String, Map<String, ResourceLocation>> patternTexturesToAdd = new ConcurrentHashMap<>();

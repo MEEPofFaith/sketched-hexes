@@ -4,7 +4,6 @@ import at.petrak.hexcasting.api.casting.math.HexPattern;
 import at.petrak.hexcasting.client.render.*;
 import at.petrak.hexcasting.client.render.PatternRenderer.WorldlyBits;
 import at.petrak.relocated.jankson.annotation.Nullable;
-import com.meepoffaith.sketched.SketchedHexes;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,7 +51,7 @@ public class SketchedPatternRenderer{
         boolean shouldRenderDynamic = true;
 
         // only do texture rendering if it's static and has solid colors
-        if(patSets.getSpeed() == 0 && SketchedTextureManager.useTextures && patColors.innerStartColor() == patColors.innerEndColor()
+        if(patSets.getSpeed() == 0 && PatternTextureManager.useTextures && patColors.innerStartColor() == patColors.innerEndColor()
             && patColors.outerStartColor() == patColors.outerEndColor()){
             boolean didRender = renderPatternTexture(patternlike, ps, worldlyBits, patSets, patColors, seed, resPerUnit);
             if(didRender) shouldRenderDynamic = false;
