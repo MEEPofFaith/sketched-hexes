@@ -83,19 +83,19 @@ public class SketchedPatternRenderer{
 
         // render dots and grid dynamically
 
-        if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
-            Vec2 start = staticPoints.dotsScaled.get(0);
-            Vec2 dir = staticPoints.dotsScaled.get(1).add(start.negated());
-            SketchedRenderLib.drawArrow(ps.last().pose(), start, (float)Mth.atan2(dir.x, dir.y), (float)patSets.getStartDotRadius(staticPoints.finalScale),
-                patColors.startingDotColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
-        }
-
         if(FastColor.ARGB32.alpha(patColors.gridDotsColor()) != 0) {
             for(int i = 1; i < staticPoints.dotsScaled.size(); i++){
                 Vec2 gridDot = staticPoints.dotsScaled.get(i);
                 RenderLib.drawSpot(ps.last().pose(), gridDot, (float)patSets.getGridDotsRadius(staticPoints.finalScale),
                     patColors.gridDotsColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
             }
+        }
+
+        if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
+            Vec2 start = staticPoints.dotsScaled.get(0);
+            Vec2 dir = staticPoints.dotsScaled.get(1).add(start.negated());
+            SketchedRenderLib.drawArrow(ps.last().pose(), start, (float)Mth.atan2(dir.x, dir.y), (float)patSets.getStartDotRadius(staticPoints.finalScale),
+                patColors.startingDotColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
         }
 
         RenderSystem.setShader(() -> oldShader);
