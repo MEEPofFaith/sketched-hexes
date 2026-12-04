@@ -29,11 +29,13 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
     }
 
     private interface ClientConfigAccess{
+        boolean straightLines();
         boolean sketchBook();
         boolean sketchTooltip();
         boolean sketchScrolls();
         boolean sketchStaff();
 
+        boolean DEFAULT_STRAIGHT_LINES = false;
         boolean DEFAULT_SKETCH_BOOK = true;
         boolean DEFAULT_SKETCH_TOOLTIP = true;
         boolean DEFAULT_SKETCH_SCROLLS = true;
@@ -43,6 +45,9 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
     @Config(name = "client")
     public static final class Client implements ClientConfigAccess, ConfigData{
         @ConfigEntry.Gui.NoTooltip
+        @ConfigEntry.Gui.RequiresRestart // Since points are cached, a full restart is needed.
+        private boolean straight_lines = DEFAULT_STRAIGHT_LINES;
+        @ConfigEntry.Gui.NoTooltip
         private boolean sketch_book = DEFAULT_SKETCH_BOOK;
         @ConfigEntry.Gui.NoTooltip
         private boolean sketch_tooltip = DEFAULT_SKETCH_TOOLTIP;
@@ -50,6 +55,10 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
         private boolean sketch_scrolls = DEFAULT_SKETCH_SCROLLS;
         @ConfigEntry.Gui.Tooltip
         private boolean sketch_staff = DEFAULT_SKETCH_STAFF;
+
+        public boolean straightLines(){
+            return straight_lines;
+        }
 
         public boolean sketchBook(){
             return sketch_book;

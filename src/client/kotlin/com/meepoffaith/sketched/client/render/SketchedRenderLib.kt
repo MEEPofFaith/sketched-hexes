@@ -6,6 +6,7 @@ import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.ClientTickCounter
 import at.petrak.hexcasting.client.render.*
+import com.meepoffaith.sketched.SketchedHexes
 import com.meepoffaith.sketched.client.render.PatternBend.BendType.*
 import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.util.FastColor
@@ -27,6 +28,8 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
     }
 
     fun sketchify(points: List<Vec2>): List<Vec2> {
+        if(SketchedHexes.CONFIG.client.straightLines()) return points
+
         val scaleVariance = { it: Double -> 1.0.coerceAtMost(8 * (0.5 - abs(0.5 - it))) }
         val zSeed = ClientTickCounter.getTotal().toDouble() * speed
         // Create our output list of zap points
