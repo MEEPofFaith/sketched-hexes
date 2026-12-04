@@ -64,8 +64,8 @@ class PatternBend(val dirIn: HexDir?, val dirOut: HexDir?) {
         }
 
         private fun vecDir(vec: Vec2): HexDir{
-            val angle = atan2(vec.x, vec.y)
-            return HexDir.entries[((angle / (Mth.PI / 6)).roundToInt() - 1).mod(6)]
+            val angle = Mth.PI / 2 - atan2(vec.x, vec.y)
+            return HexDir.entries[((angle / (Mth.PI / 3)).roundToInt() - 1).mod(6)]
         }
     }
 }
