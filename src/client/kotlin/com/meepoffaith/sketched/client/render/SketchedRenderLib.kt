@@ -190,9 +190,10 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
         val hasStraight = bends.find{ b -> b.bendType() == STRAIGHT} != null
         val hasStart = bends.find{ b -> b.bendType() == START} != null
         val obtuses = bends.filter{ b -> b.bendType() == OBTUSE }
+        val isEnd = bend.bendType() == END
 
         if(
-            hasStraight || bend.bendType() == END || hasStart ||
+            hasStraight || isEnd || hasStart ||
             (bend.bendType() == ACUTE && obtuses.isNotEmpty())
         ){
             layer++
@@ -209,6 +210,9 @@ private fun <T> computeLayers(pts: List<T>, indexBends: List<PatternBend>, point
                     layer++
                 }
                 ptAcuted.add(pt)
+            }
+            if(isEnd && obtuses.find{ b -> bend.between(b) } != null){
+                layer++
             }
         }
 

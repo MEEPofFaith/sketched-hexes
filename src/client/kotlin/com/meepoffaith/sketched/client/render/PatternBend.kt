@@ -1,5 +1,6 @@
 package com.meepoffaith.sketched.client.render
 
+import at.petrak.hexcasting.api.casting.math.HexAngle
 import at.petrak.hexcasting.api.casting.math.HexAngle.*
 import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.casting.math.HexDir
@@ -38,6 +39,15 @@ class PatternBend(val dirIn: HexDir?, val dirOut: HexDir?) {
         val inAligned = dirIn == other.dirOut || dirIn == other.dirIn!!.rotatedBy(BACK)
         val outAligned = dirOut == other.dirIn || dirOut == other.dirOut!!.rotatedBy(BACK)
         return !inAligned || !outAligned
+    }
+
+    /**
+     * Whether this bend (assumed to be END) is between the two ends of an obtuse bend
+     */
+    fun between(other: PatternBend): Boolean{
+        val left = dirIn!!.angleFrom(other.dirIn!!) == LEFT && dirIn.angleFrom(other.dirOut!!) == LEFT_BACK
+        val right = dirIn.angleFrom(other.dirIn) == RIGHT && dirIn.angleFrom(other.dirOut!!) == RIGHT_BACK
+        return left || right
     }
 
     companion object{
