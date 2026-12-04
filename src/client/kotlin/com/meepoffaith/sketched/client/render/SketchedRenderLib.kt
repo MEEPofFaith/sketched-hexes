@@ -256,11 +256,12 @@ fun drawArrow(mat: Matrix4f, point: Vec2, dir: Float, radius: Float, color: Int,
     val vc = vcHelper.vcSetupAndSupply(VertexFormat.Mode.TRIANGLE_FAN);
     val fixDir = Mth.PI / 2 - dir // Why
 
-    val center = point.add(Vec2(Mth.cos(fixDir), Mth.sin(fixDir)).scale(-radius / 6))
-    for(i in -2..2){
-        val theta = (TAU * i / 6).toFloat()
-        val rx = Mth.cos(fixDir + theta) * radius + center.x
-        val ry = Mth.sin(fixDir + theta) * radius + center.y
+    vcHelper.vertex(vc, color, point.add(Vec2(Mth.cos(fixDir), Mth.sin(fixDir)).scale(radius * 2)), mat)
+
+    for(i in -1..1){
+        val theta = (TAU * i / 6 + Mth.PI).toFloat()
+        val rx = Mth.cos(fixDir + theta) * radius + point.x
+        val ry = Mth.sin(fixDir + theta) * radius + point.y
         vcHelper.vertex(vc, color, Vec2(rx, ry), mat)
     }
 
