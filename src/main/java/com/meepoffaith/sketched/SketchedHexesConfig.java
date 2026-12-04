@@ -29,24 +29,23 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
     }
 
     private interface ClientConfigAccess{
-        boolean straightLines();
         boolean sketchBook();
         boolean sketchTooltip();
         boolean sketchScrolls();
         boolean sketchStaff();
+        boolean straightLines();
+        boolean endArrow();
 
-        boolean DEFAULT_STRAIGHT_LINES = false;
         boolean DEFAULT_SKETCH_BOOK = true;
         boolean DEFAULT_SKETCH_TOOLTIP = true;
         boolean DEFAULT_SKETCH_SCROLLS = true;
         boolean DEFAULT_SKETCH_STAFF = false;
+        boolean DEFAULT_STRAIGHT_LINES = false;
+        boolean DEFAULT_END_ARROW = true;
     }
 
     @Config(name = "client")
     public static final class Client implements ClientConfigAccess, ConfigData{
-        @ConfigEntry.Gui.NoTooltip
-        @ConfigEntry.Gui.RequiresRestart // Since points are cached, a full restart is needed.
-        private boolean straight_lines = DEFAULT_STRAIGHT_LINES;
         @ConfigEntry.Gui.NoTooltip
         private boolean sketch_book = DEFAULT_SKETCH_BOOK;
         @ConfigEntry.Gui.NoTooltip
@@ -55,10 +54,12 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
         private boolean sketch_scrolls = DEFAULT_SKETCH_SCROLLS;
         @ConfigEntry.Gui.Tooltip
         private boolean sketch_staff = DEFAULT_SKETCH_STAFF;
-
-        public boolean straightLines(){
-            return straight_lines;
-        }
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.Gui.RequiresRestart // Since points are cached, a full restart is needed.
+        private boolean straight_lines = DEFAULT_STRAIGHT_LINES;
+        @ConfigEntry.Gui.Tooltip
+        @ConfigEntry.Gui.RequiresRestart
+        private boolean end_arrow = DEFAULT_END_ARROW;
 
         public boolean sketchBook(){
             return sketch_book;
@@ -74,6 +75,14 @@ public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
 
         public boolean sketchStaff(){
             return sketch_staff;
+        }
+
+        public boolean straightLines(){
+            return straight_lines;
+        }
+
+        public boolean endArrow(){
+            return end_arrow;
         }
     }
 }

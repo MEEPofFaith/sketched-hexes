@@ -8,6 +8,14 @@
       "sketch_staff": {
         "": "Apply to staffcasting GUI",
         "@Tooltip": "Being animated requires re-calculating bend radii every frame.\nMay impact performance."
+      },
+      "straight_lines": {
+        "": "Draw as straight lines",
+        "@Tooltip": "Removes the wobbliness from applied pattern draws. Requires Restart."
+      },
+      "end_arrow": {
+        "": "Cap off the final segment with an arrow",
+        "@Tooltip": "Requires Restart."
       }
     }
   }

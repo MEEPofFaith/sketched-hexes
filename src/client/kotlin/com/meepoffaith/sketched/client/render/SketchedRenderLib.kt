@@ -104,9 +104,20 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
         val secondLast = barePoints[barePoints.size - 2]
         val last = barePoints[barePoints.size - 1]
         val layer = bendLayers[barePoints.size - 1]
-        val tangent = secondLast.add(last.negated()).scale(readabilityOffset * layer)
+        val tangent = secondLast.add(last.negated()).scale(readabilityOffset)
 
-        daisyChain.add(last.add(tangent))
+        val endPoint = last.add(tangent.scale(layer.toFloat()))
+
+        daisyChain.add(endPoint)
+
+        // Cursed madness
+        if(SketchedHexes.CONFIG.client.endArrow()){
+            val halfTan = tangent.scale(0.5f)
+            daisyChain.add(endPoint.add(rotate(halfTan, Mth.PI / 6)))
+            daisyChain.add(endPoint)
+            daisyChain.add(endPoint.add(rotate(halfTan, -Mth.PI / 6)))
+            daisyChain.add(endPoint)
+        }
 
         daisyChain
     }else{
