@@ -85,9 +85,9 @@ public class SketchedPatternRenderer{
         // render dots and grid dynamically
 
         if(FastColor.ARGB32.alpha(patColors.startingDotColor()) != 0) {
-            List<Vec2> nonSketchyPoints = patternlike.getNonSketchyPoints();
-            Vec2 dir = nonSketchyPoints.get(1).add(nonSketchyPoints.get(0).negated());
-            SketchedRenderLib.drawArrow(ps.last().pose(), staticPoints.dotsScaled.get(0), (float)Mth.atan2(dir.x, dir.y), (float)patSets.getStartDotRadius(staticPoints.finalScale),
+            Vec2 start = staticPoints.dotsScaled.get(0);
+            Vec2 dir = staticPoints.dotsScaled.get(1).add(start.negated());
+            SketchedRenderLib.drawArrow(ps.last().pose(), start, (float)Mth.atan2(dir.x, dir.y), (float)patSets.getStartDotRadius(staticPoints.finalScale),
                 patColors.startingDotColor(), VCDrawHelper.getHelper(worldlyBits, ps, dotZ));
         }
 
