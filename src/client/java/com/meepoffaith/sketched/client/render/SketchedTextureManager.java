@@ -1,7 +1,6 @@
 package com.meepoffaith.sketched.client.render;
 
 import at.petrak.hexcasting.client.render.PatternSettings;
-import com.meepoffaith.sketched.SketchedHexes;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;

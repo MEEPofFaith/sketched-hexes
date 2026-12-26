@@ -10,22 +10,22 @@ import me.shedaniel.autoconfig.serializer.GsonConfigSerializer;
 import me.shedaniel.autoconfig.serializer.PartitioningSerializer;
 import net.minecraft.resources.ResourceLocation;
 
-@Config(name = SketchedHexes.MOD_ID)
+@Config(name = SketchedPatterns.MOD_ID)
 @Config.Gui.Background("hexcasting:textures/entity/scroll_ancient_medium.png")
-public class SketchedHexesConfig extends PartitioningSerializer.GlobalData {
+public class SketchedPatternsConfig extends PartitioningSerializer.GlobalData {
     @ConfigEntry.Category("client")
     @ConfigEntry.Gui.TransitiveObject
     public final Client client = new Client();
 
-    public static SketchedHexesConfig setup() {
+    public static SketchedPatternsConfig setup() {
         var gson = new GsonBuilder()
             .setPrettyPrinting()
             .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
             .create();
-        AutoConfig.register(SketchedHexesConfig.class, PartitioningSerializer.wrap((cfg, clazz) ->
+        AutoConfig.register(SketchedPatternsConfig.class, PartitioningSerializer.wrap((cfg, clazz) ->
             new GsonConfigSerializer<>(cfg, clazz, gson)));
 
-        return AutoConfig.getConfigHolder(SketchedHexesConfig.class).getConfig();
+        return AutoConfig.getConfigHolder(SketchedPatternsConfig.class).getConfig();
     }
 
     private interface ClientConfigAccess{

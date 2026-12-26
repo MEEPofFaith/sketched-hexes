@@ -4,17 +4,17 @@ import net.fabricmc.api.ModInitializer
 import net.minecraft.resources.ResourceLocation
 import org.slf4j.LoggerFactory
 
-object SketchedHexes : ModInitializer {
-	const val MOD_ID: String = "sketched-hexes"
+object SketchedPatterns : ModInitializer {
+	const val MOD_ID: String = "sketched-patterns"
 
-	lateinit var CONFIG: SketchedHexesConfig
+	lateinit var CONFIG: SketchedPatternsConfig
 
 	@JvmField
     val LOGGER = LoggerFactory.getLogger(MOD_ID)
 
 	override fun onInitialize() {
 		LOGGER.info("QWFOPEJFIOPWQVEFIJMWIPFEVQOPJIMOWQEFVPIOMWFEQVOPKFQWEVOWPFMEKVQWEFVQPMOIK")
-		CONFIG = SketchedHexesConfig.setup()
+		CONFIG = SketchedPatternsConfig.setup()
 	}
 
 	fun id(path: String): ResourceLocation

@@ -1,5 +1,5 @@
 # Sketched Hexes
-![Icon](src/main/resources/assets/sketched-hexes/icon.png)
+![Icon](src/main/resources/assets/sketched-patterns/icon.png)
 
 ## Info
 

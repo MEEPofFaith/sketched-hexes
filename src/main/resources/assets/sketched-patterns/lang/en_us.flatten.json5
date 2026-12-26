@@ -1,5 +1,5 @@
 {
-  "text.autoconfig.sketched-hexes": {
+  "text.autoconfig.sketched-patterns": {
     "title": "Sketched Patterns Config",
     "option.client": {
       "sketch_book": "Apply to patterns in the book",

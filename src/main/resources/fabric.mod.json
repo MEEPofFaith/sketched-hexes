@@ -1,28 +1,28 @@
 {
 	"schemaVersion": 1,
-	"id": "sketched-hexes",
+	"id": "sketched-patterns",
 	"version": "${version}",
 	"name": "Sketched Patterns",
-	"description": "Makes patterns drawn in the book and on scroll look more handwritten.",
+	"description": "Makes angles more visible in pattern renders with stroke order.",
 	"authors": [
 		"MEEP of Faith"
 	],
 	"contact": {
-		"sources": "https://github.com/MEEPofFaith/sketched-hexes"
+		"sources": "https://github.com/MEEPofFaith/sketched-patterns"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/sketched-hexes/icon.png",
+	"icon": "assets/sketched-patterns/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"main": [
 			{
-				"value": "com.meepoffaith.sketched.SketchedHexes",
+				"value": "com.meepoffaith.sketched.SketchedPatterns",
 				"adapter": "kotlin"
 			}
 		],
 		"client": [
 			{
-				"value": "com.meepoffaith.sketched.client.SketchedHexesClient",
+				"value": "com.meepoffaith.sketched.client.SketchedPatternsClient",
 				"adapter": "kotlin"
 			}
 		],
@@ -31,9 +31,9 @@
 		]
 	},
 	"mixins": [
-		"sketched-hexes.mixins.json",
+		"sketched-patterns.mixins.json",
 		{
-			"config": "sketched-hexes.client.mixins.json",
+			"config": "sketched-patterns.client.mixins.json",
 			"environment": "client"
 		}
 	],

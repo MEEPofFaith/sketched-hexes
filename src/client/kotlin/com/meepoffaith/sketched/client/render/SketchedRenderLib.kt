@@ -6,7 +6,7 @@ import at.petrak.hexcasting.api.casting.math.HexCoord
 import at.petrak.hexcasting.api.utils.TAU
 import at.petrak.hexcasting.client.ClientTickCounter
 import at.petrak.hexcasting.client.render.*
-import com.meepoffaith.sketched.SketchedHexes
+import com.meepoffaith.sketched.SketchedPatterns
 import com.meepoffaith.sketched.client.render.PatternBend.BendType.*
 import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.util.FastColor
@@ -28,7 +28,7 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
     }
 
     fun sketchify(points: List<Vec2>): List<Vec2> {
-        if(SketchedHexes.CONFIG.client.straightLines()) return points
+        if(SketchedPatterns.CONFIG.client.straightLines()) return points
 
         val scaleVariance = { it: Double -> 1.0.coerceAtMost(8 * (0.5 - abs(0.5 - it))) }
         val zSeed = ClientTickCounter.getTotal().toDouble() * speed
@@ -111,7 +111,7 @@ fun makeSketchy(barePoints: List<Vec2>, bendLayers: List<Int>?, hops: Int, varia
         daisyChain.add(endPoint)
 
         // Cursed madness
-        if(SketchedHexes.CONFIG.client.endArrow()){
+        if(SketchedPatterns.CONFIG.client.endArrow()){
             val halfTan = tangent.scale(0.5f)
             daisyChain.add(endPoint.add(rotate(halfTan, Mth.PI / 6)))
             daisyChain.add(endPoint)
