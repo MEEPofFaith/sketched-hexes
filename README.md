@@ -1,4 +1,4 @@
-# Sketched Hexes
+# Sketched Patterns
 ![Icon](src/main/resources/assets/sketched-patterns/icon.png)
 
 ## Info
