@@ -1,6 +1,8 @@
 # Sketched Patterns
 ![Icon](src/main/resources/assets/sketched-patterns/icon.png)
 
+Modrinth Page: https://modrinth.com/mod/sketched-patterns
+
 ## Info
 
 Hexcasting addon that changes how stroke order is displayed.
